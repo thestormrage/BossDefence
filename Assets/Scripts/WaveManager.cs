@@ -1,110 +1,100 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement; // Нужно для перезагрузки сцены
+
+[Serializable]
+public struct RaidComposition
+{
+    public string raidName;
+    public int tanksCount;
+    public int healersCount;
+    public int meleeDDCount;
+    public int rangedDDCount;
+}
 
 public class WaveManager : MonoBehaviour
 {
-    [Header("Raid Composition")]
+    [Header("Enemy Prefabs")]
     [SerializeField] private GameObject tankPrefab;
     [SerializeField] private GameObject healerPrefab;
-    [SerializeField] private GameObject ddPrefab;
+    [SerializeField] private GameObject meleeDDPrefab;
+    [SerializeField] private GameObject rangedDDPrefab;
 
     [Header("Spawn Settings")]
     [SerializeField] private Transform[] spawnPoints;
 
-    [Tooltip("Перетащите сюда капсулу Босса")]
-    [SerializeField] private Health bossHealth;
+    [Header("Raid Stages")]
+    [SerializeField] private RaidComposition[] raids;
 
-    private int activeEnemies = 0;
-    private bool isWaveActive = false;
-    private bool isWaitingForStart = true;
-    private int currentWaveNum = 1;
+    private int currentRaidIndex = 0;
+    private int aliveEnemiesCount = 0;
+    private bool isRaidActive = false;
 
     private void Start()
     {
-        // Подписываемся на событие смерти босса
-        if (bossHealth != null)
-        {
-            bossHealth.OnDeath += HandleBossDeath;
-        }
-        else
-        {
-            Debug.LogError("ВНИМАНИЕ: Не назначен босс в WaveManager!");
-        }
-
-        Debug.Log($"<color=green>Готово к бою. Нажмите [ПРОБЕЛ] чтобы начать волну {currentWaveNum}.</color>");
+        Debug.Log("<color=cyan>WaveManager готов. Нажмите ПРОБЕЛ для запуска первого рейда.</color>");
     }
 
     private void Update()
     {
-        if (Keyboard.current == null) return;
-
-        // Ручной старт волны по пробелу
-        //if (isWaitingForStart && Keyboard.current.spaceKey.wasPressedThisFrame)
-        //{
-        //    StartWave();
-        //}
-    }
-
-    private void StartWave()
-    {
-        isWaitingForStart = false;
-        isWaveActive = true;
-        Debug.Log($"<color=cyan>--- ВОЛНА {currentWaveNum} НАЧАЛАСЬ ---</color>");
-
-        // Спавн полного состава рейда:
-        SpawnEnemy(tankPrefab);        // 1 Танк
-        SpawnEnemy(healerPrefab);      // 1 Хил
-
-        for (int i = 0; i < 3; i++)
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive)
         {
-            SpawnEnemy(ddPrefab);      // 3 ДД
-        }
-    }
-
-    private void SpawnEnemy(GameObject prefab)
-    {
-        if (prefab == null || spawnPoints.Length == 0) return;
-
-        Transform spawnPoint = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
-        GameObject enemyObj = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
-
-        // Получаем компонент Health заспавненного врага, чтобы отслеживать его смерть
-        if (enemyObj.TryGetComponent<Health>(out Health enemyHealth))
-        {
-            activeEnemies++;
-
-            // Создаем локальную функцию для подписки, чтобы потом корректно отписаться
-            Action onDeathCallback = null;
-            onDeathCallback = () =>
+            if (currentRaidIndex < raids.Length)
             {
-                activeEnemies--;
-                enemyHealth.OnDeath -= onDeathCallback; // Отписываемся во избежание утечек памяти
-                CheckWaveState();
-            };
-
-            enemyHealth.OnDeath += onDeathCallback;
+                StartNextRaid();
+            }
+            else
+            {
+                Debug.Log("<color=green>Все 3 рейда зачищены! Здесь будет экран ПОБЕДЫ.</color>");
+            }
         }
     }
 
-    private void CheckWaveState()
+    private void StartNextRaid()
     {
-        // Если бой идет, и живых врагов не осталось — волна пройдена
-        if (isWaveActive && activeEnemies <= 0)
+        isRaidActive = true;
+        RaidComposition currentRaid = raids[currentRaidIndex];
+        Debug.Log($"<color=orange>Начинается этап: {currentRaid.raidName}</color>");
+
+        SpawnGroup(tankPrefab, currentRaid.tanksCount);
+        SpawnGroup(healerPrefab, currentRaid.healersCount);
+        SpawnGroup(meleeDDPrefab, currentRaid.meleeDDCount);
+        SpawnGroup(rangedDDPrefab, currentRaid.rangedDDCount);
+
+        currentRaidIndex++;
+    }
+
+    private void SpawnGroup(GameObject prefab, int count)
+    {
+        if (prefab == null) return;
+
+        for (int i = 0; i < count; i++)
         {
-            isWaveActive = false;
-            isWaitingForStart = true; // Снова ждем пробел
-            currentWaveNum++;
-            Debug.Log($"<color=yellow>Рейд уничтожен! Нажмите [ПРОБЕЛ] для запуска волны {currentWaveNum}</color>");
+            Transform spawnPoint = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
+
+            Vector2 randomCircle = UnityEngine.Random.insideUnitCircle * 3f;
+            Vector3 pos = spawnPoint.position + new Vector3(randomCircle.x, 0, randomCircle.y);
+
+            GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
+
+            // WaveManager считает только "своих" врагов
+            if (enemy.TryGetComponent<Health>(out Health hp))
+            {
+                aliveEnemiesCount++;
+                hp.OnDeath += HandleRaidEnemyDeath;
+            }
         }
     }
 
-    private void HandleBossDeath()
+    private void HandleRaidEnemyDeath()
     {
-        Debug.Log("<color=red>БОСС МЕРТВ! Перезапуск попытки...</color>");
+        aliveEnemiesCount--;
 
-        // Самый простой способ перезапустить всё с нуля для прототипа — просто перезагрузить текущую сцену
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        // Если рейд активен и врагов не осталось — этап пройден
+        if (isRaidActive && aliveEnemiesCount <= 0)
+        {
+            isRaidActive = false;
+            Debug.Log($"<color=yellow>Рейд {currentRaidIndex} зачищен! (Тут будет выдача карт и хил). Нажмите ПРОБЕЛ для следующего этапа.</color>");
+        }
     }
 }
