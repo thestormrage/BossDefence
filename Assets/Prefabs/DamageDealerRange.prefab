@@ -316,6 +316,7 @@ GameObject:
   - component: {fileID: 72282109237889333}
   - component: {fileID: 4652137904250072023}
   - component: {fileID: 1967459671921475947}
+  - component: {fileID: 5168099310435606787}
   m_Layer: 6
   m_Name: DamageDealerRange
   m_TagString: Untagged
@@ -499,3 +500,15 @@ MonoBehaviour:
   rangedRange: 12
   projectilePrefab: {fileID: 3417569378491922866, guid: 0785579faab92db4b8fa48b2a82cb9e5, type: 3}
   firePoint: {fileID: 4485655538435520702}
+--- !u!114 &5168099310435606787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8616406603584219538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ce571e79a433bf4cb6e2938fb300d4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeroRegistration
