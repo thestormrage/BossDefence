@@ -33,6 +33,7 @@ public class HealerAI : MonoBehaviour
 
     private void Update()
     {
+        if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
         // 1. Выживание: Если Босс подошел слишком близко — бросаем всё и убегаем
         if (bossTransform != null && Vector3.Distance(transform.position, bossTransform.position) < safeDistanceToBoss)
         {

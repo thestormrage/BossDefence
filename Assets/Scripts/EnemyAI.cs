@@ -25,6 +25,7 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
         // Если босс найден, постоянно обновляем точку назначения агента
         if (bossTarget != null)
         {

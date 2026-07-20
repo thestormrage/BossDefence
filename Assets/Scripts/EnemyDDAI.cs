@@ -41,6 +41,8 @@ public class EnemyDDAI : MonoBehaviour
 
     private void Update()
     {
+        if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
+
         if (bossTarget == null) return;
 
         float distanceToBoss = Vector3.Distance(transform.position, bossTarget.position);
