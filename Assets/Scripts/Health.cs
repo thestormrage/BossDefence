@@ -4,9 +4,11 @@ using UnityEngine;
 public class Health : MonoBehaviour
 {
     [Header("Settings")]
-    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] public float maxHealth = 100f;
 
-    private float currentHealth;
+    public float currentHealth;
+    //public float CurrentHp { get; private set; }
+    //public float MaxHp { get; private set; }
 
     public event Action<float> OnHealthChanged;
     public event Action OnDeath;

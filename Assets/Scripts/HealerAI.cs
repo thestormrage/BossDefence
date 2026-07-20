@@ -1,129 +1,153 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(NavMeshAgent))]
 public class HealerAI : MonoBehaviour
 {
-    [Header("Heal Settings")]
-    [SerializeField] private float healAmount = 15f;
-    [SerializeField] private float healCooldown = 2.5f;
+    [Header("Healing Settings")]
+    [SerializeField] private float healAmount = 20f;
     [SerializeField] private float healRange = 8f;
-    [SerializeField] private LayerMask allyLayer; // Сюда выберем слой Enemy
+    [SerializeField] private float healCooldown = 3f;
 
-    [Header("Flee (Побег) Settings")]
-    [SerializeField] private float safeDistanceToBoss = 5f; // Если босс ближе, хил убегает
+    [Header("VFX Placeholder")]
+    [SerializeField] private ParticleSystem healVfx; // Эффект лечения, появляющийся на цели
 
     private NavMeshAgent agent;
-    private Transform bossTransform;
+    private Health currentTarget;
     private float lastHealTime;
+
+    // Глобальный механизм координации: сколько хилеров сейчас лечат конкретного героя
+    private static Dictionary<Health, int> activeHealTargets = new Dictionary<Health, int>();
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
     }
 
-    private void Start()
+    private void OnDisable()
     {
-        GameObject boss = GameObject.FindGameObjectWithTag("Player");
-        if (boss != null)
-        {
-            bossTransform = boss.transform;
-        }
+        // Обязательно снимаем метку с цели, если сам хилер умер или ушел в Object Pool
+        ClearTarget();
     }
 
     private void Update()
     {
         if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
-        // 1. Выживание: Если Босс подошел слишком близко — бросаем всё и убегаем
-        if (bossTransform != null && Vector3.Distance(transform.position, bossTransform.position) < safeDistanceToBoss)
+        // 1. Проверяем валидность текущей цели
+        // Примечание: предполагается, что в вашем скрипте Health есть свойства CurrentHp и MaxHp
+        if (currentTarget != null && (currentTarget.currentHealth <= 0 || currentTarget.currentHealth >= currentTarget.maxHealth))
         {
-            FleeFromBoss();
-            return;
+            ClearTarget();
         }
 
-        // 2. Логика поддержки: Ищем самую раненую цель в рейде
-        Health targetToHeal = FindMostInjuredAlly();
-
-        if (targetToHeal != null)
+        // 2. Ищем цель, если её нет
+        if (currentTarget == null)
         {
-            float distanceToAlly = Vector3.Distance(transform.position, targetToHeal.transform.position);
+            FindTarget();
+        }
 
-            if (distanceToAlly <= healRange)
+        // 3. Работаем с целью
+        if (currentTarget != null)
+        {
+            float distance = Vector3.Distance(transform.position, currentTarget.transform.position);
+
+            if (distance > healRange)
             {
-                // Если мы на дистанции каста — останавливаемся
-                agent.ResetPath();
+                agent.isStopped = false;
+                agent.SetDestination(currentTarget.transform.position);
+            }
+            else
+            {
+                agent.isStopped = true;
 
-                // Поворачиваемся лицом к тому, кого лечим
-                Vector3 lookDir = (targetToHeal.transform.position - transform.position).normalized;
-                lookDir.y = 0;
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDir), Time.deltaTime * 5f);
+                // Смотрим на цель при лечении
+                Vector3 dir = (currentTarget.transform.position - transform.position).normalized;
+                dir.y = 0;
+                if (dir != Vector3.zero)
+                    transform.rotation = Quaternion.LookRotation(dir);
 
                 // Лечим по кулдауну
                 if (Time.time >= lastHealTime + healCooldown)
                 {
-                    HealAlly(targetToHeal);
+                    CastHeal();
                 }
-            }
-            else
-            {
-                // Если раненый союзник далеко — бежим к нему
-                agent.SetDestination(targetToHeal.transform.position);
             }
         }
         else
         {
-            // 3. Если все здоровы, просто стоим на месте (или можно ходить за танком)
-            agent.ResetPath();
+            agent.isStopped = true; // Нет целей для лечения — стоим на месте
         }
     }
 
-    private Health FindMostInjuredAlly()
+    private void FindTarget()
     {
-        // Сканируем пространство вокруг в большом радиусе (например, 30 метров)
-        Collider[] allies = Physics.OverlapSphere(transform.position, 30f, allyLayer);
+        Health bestTarget = null;
+        float lowestHpPct = 1f; // Нас интересуют только те, у кого меньше 100% здоровья
 
-        Health mostInjured = null;
-        float lowestHealthPercent = 1f; // 100%
-
-        foreach (var allyCol in allies)
+        foreach (Health hero in HeroRegistry.ActiveHeroes)
         {
-            // Игнорируем самого себя
-            if (allyCol.gameObject == gameObject) continue;
+            if (hero == null || hero.currentHealth <= 0 || hero.currentHealth >= hero.maxHealth) continue;
 
-            if (allyCol.TryGetComponent(out Health allyHealth))
+            // МЕХАНИЗМ РАСПРЕДЕЛЕНИЯ: Если этого героя уже лечит другой хилер, игнорируем его
+            if (activeHealTargets.ContainsKey(hero) && activeHealTargets[hero] >= 1) continue;
+
+            float hpPct = hero.currentHealth / hero.maxHealth;
+
+            // Ищем того, у кого в процентах здоровья меньше всего
+            if (hpPct < lowestHpPct)
             {
-                float hpPercent = allyHealth.GetCurrentHealthPercent();
-
-                // Ищем живого союзника с минимальным процентом ХП
-                if (hpPercent < 1f && hpPercent > 0f && hpPercent < lowestHealthPercent)
-                {
-                    lowestHealthPercent = hpPercent;
-                    mostInjured = allyHealth;
-                }
+                lowestHpPct = hpPct;
+                bestTarget = hero;
             }
         }
 
-        return mostInjured;
+        if (bestTarget != null)
+        {
+            SetTarget(bestTarget);
+        }
     }
 
-    private void HealAlly(Health ally)
+    private void SetTarget(Health newTarget)
+    {
+        currentTarget = newTarget;
+        if (!activeHealTargets.ContainsKey(currentTarget))
+        {
+            activeHealTargets[currentTarget] = 0;
+        }
+        activeHealTargets[currentTarget]++;
+    }
+
+    private void ClearTarget()
+    {
+        if (currentTarget != null)
+        {
+            if (activeHealTargets.ContainsKey(currentTarget))
+            {
+                activeHealTargets[currentTarget]--;
+                if (activeHealTargets[currentTarget] <= 0)
+                {
+                    activeHealTargets.Remove(currentTarget);
+                }
+            }
+            currentTarget = null;
+        }
+    }
+
+    private void CastHeal()
     {
         lastHealTime = Time.time;
-        ally.Heal(healAmount);
-    }
 
-    private void FleeFromBoss()
-    {
-        // Направление вектора ОТ босса
-        Vector3 fleeDirection = (transform.position - bossTransform.position).normalized;
+        // Предполагается, что вы добавите метод Heal(float amount) в ваш скрипт Health
+        currentTarget.Heal(healAmount);
 
-        // Точка побега в 5 метрах от текущей позиции
-        Vector3 targetPos = transform.position + fleeDirection * 5f;
-
-        // Проверяем по NavMesh, чтобы точка побега не вела за пределы арены или в стену
-        if (NavMesh.SamplePosition(targetPos, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+        if (healVfx != null)
         {
-            agent.SetDestination(hit.position);
+            // Перемещаем партиклы на позицию вылеченного героя и проигрываем
+            healVfx.transform.position = currentTarget.transform.position;
+            healVfx.Play();
         }
+
+        Debug.Log($"<color=green>Хилер вылечил {currentTarget.gameObject.name} на {healAmount} HP.</color>");
     }
 }
