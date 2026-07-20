@@ -64,4 +64,10 @@ public class Health : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    public void HealToMax()
+    {
+        currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(GetCurrentHealthPercent());
+    }
 }

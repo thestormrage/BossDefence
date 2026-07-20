@@ -29,6 +29,7 @@ public class WaveManager : MonoBehaviour
     private int currentRaidIndex = 0;
     private int aliveEnemiesCount = 0;
     private bool isRaidActive = false;
+    private bool isSelectingCard = false; // Блокирует пробел во время паузы с картами
 
     private void Start()
     {
@@ -37,15 +38,13 @@ public class WaveManager : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive)
+        // Пробел сработает только для первого рейда (или если мы решим ручной запуск между волнами)
+        // Защита: нельзя запустить рейд, если он уже идет, или если на экране висят карты
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive && !isSelectingCard)
         {
             if (currentRaidIndex < raids.Length)
             {
                 StartNextRaid();
-            }
-            else
-            {
-                Debug.Log("<color=green>Все 3 рейда зачищены! Здесь будет экран ПОБЕДЫ.</color>");
             }
         }
     }
@@ -53,6 +52,8 @@ public class WaveManager : MonoBehaviour
     private void StartNextRaid()
     {
         isRaidActive = true;
+        isSelectingCard = false; // Снимаем блокировку
+
         RaidComposition currentRaid = raids[currentRaidIndex];
         Debug.Log($"<color=orange>Начинается этап: {currentRaid.raidName}</color>");
 
@@ -93,8 +94,46 @@ public class WaveManager : MonoBehaviour
         // Если рейд активен и врагов не осталось — этап пройден
         if (isRaidActive && aliveEnemiesCount <= 0)
         {
-            isRaidActive = false;
-            Debug.Log($"<color=yellow>Рейд {currentRaidIndex} зачищен! (Тут будет выдача карт и хил). Нажмите ПРОБЕЛ для следующего этапа.</color>");
+            EndCurrentRaid();
         }
+    }
+
+    private void EndCurrentRaid()
+    {
+        isRaidActive = false;
+        Debug.Log($"<color=yellow>Рейд {currentRaidIndex} зачищен!</color>");
+
+        // 1. Исцеление Босса
+        Health bossHealth = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>();
+        if (bossHealth != null)
+        {
+            bossHealth.HealToMax();
+            Debug.Log("<color=green>Дракон полностью исцелён!</color>");
+        }
+
+        // 2. Логика перехода и выбора карт
+        if (currentRaidIndex < raids.Length)
+        {
+            isSelectingCard = true; // Блокируем пробел
+
+            // Вызываем UI выбора карт
+            CardSelectionManager.Instance.ShowCards();
+
+            // Подписываемся на событие выбора карты, чтобы запустить следующий рейд
+            CardSelectionManager.Instance.OnCardSelected += OnCardChosen;
+        }
+        else
+        {
+            Debug.Log("<color=green>Все 3 рейда зачищены! Здесь будет экран ПОБЕДЫ (BD-10).</color>");
+        }
+    }
+
+    private void OnCardChosen(UpgradeCard card)
+    {
+        // Обязательно отписываемся, чтобы избежать случайных двойных срабатываний в будущем
+        CardSelectionManager.Instance.OnCardSelected -= OnCardChosen;
+
+        // Как только карта выбрана и UI закрыт, автоматически стартуем следующую волну
+        StartNextRaid();
     }
 }
