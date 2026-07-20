@@ -1,95 +1,67 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(BossInputHandler))] // Гарантируем, что оба скрипта висят на Боссе
 public class BossMovementController : MonoBehaviour
 {
-    [Header("Movement")]
+    [Header("Movement Settings")]
     public float moveSpeed = 5f;
+    public float gravityValue = -9.81f;
+    public float jumpHeight = 1.5f;
 
     private CharacterController controller;
-    private Camera mainCamera;
+    private BossInputHandler inputHandler;
+    private Vector3 playerVelocity;
+    private bool groundedPlayer;
 
-    [Header("Jump & Gravity")]
-    [SerializeField] private float jumpHeight = 2.0f;
-    [SerializeField] private float gravityValue = -9.81f;
-
-    private Vector3 playerVelocity; // Для хранения вертикальной скорости (прыжок + падение)
-    private bool isGrounded;
-
-    private void Start()
+    private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        mainCamera = Camera.main;
+        inputHandler = GetComponent<BossInputHandler>(); // Получаем ссылку на твой скрипт ввода
+    }
+
+    private void OnEnable()
+    {
+        // Подписываемся на событие прыжка из BossInputHandler
+        inputHandler.OnJump += HandleJump;
+    }
+
+    private void OnDisable()
+    {
+        // Отписываемся, чтобы избежать утечек памяти
+        inputHandler.OnJump -= HandleJump;
     }
 
     private void Update()
     {
-        Move();
-    }
-
-    private void Move()
-    {
-        // 1. Проверяем, стоит ли Босс на земле
-        isGrounded = controller.isGrounded;
-        if (isGrounded && playerVelocity.y < 0)
+        // 1. Проверяем землю и сбрасываем вертикальную скорость
+        groundedPlayer = controller.isGrounded;
+        if (groundedPlayer && playerVelocity.y < 0)
         {
-            // Небольшая сила притяжения к земле, чтобы CharacterController 
-            // стабильно определял, что мы стоим на поверхности
             playerVelocity.y = -2f;
         }
 
-        // 2. Считываем ввод перемещения (WASD)
-        float horizontal = 0f;
-        float vertical = 0f;
+        // 2. Читаем ввод перемещения из твоего BossInputHandler
+        Vector2 input = inputHandler.MoveInput;
+        Vector3 move = new Vector3(input.x, 0, input.y);
 
-        if (Keyboard.current.aKey.isPressed)
-            horizontal -= 1f;
+        // Чтобы Босс двигался относительно того, куда он повернут (если ты вращаешь его мышкой)
+        move = transform.TransformDirection(move);
 
-        if (Keyboard.current.dKey.isPressed)
-            horizontal += 1f;
+        // Двигаем CharacterController
+        controller.Move(move * Time.deltaTime * moveSpeed);
 
-        if (Keyboard.current.wKey.isPressed)
-            vertical += 1f;
-
-        if (Keyboard.current.sKey.isPressed)
-            vertical -= 1f;
-
-        Vector3 cameraForward = mainCamera.transform.forward;
-        Vector3 cameraRight = mainCamera.transform.right;
-
-        cameraForward.y = 0f;
-        cameraRight.y = 0f;
-
-        cameraForward.Normalize();
-        cameraRight.Normalize();
-
-        Vector3 moveDirection =
-            cameraForward * vertical +
-            cameraRight * horizontal;
-
-        if (moveDirection.magnitude > 1f)
-        {
-            moveDirection.Normalize();
-        }
-
-        // Двигаем по горизонтали
-        controller.Move(
-            moveDirection *
-            moveSpeed *
-            Time.deltaTime);
-
-        // 3. Обрабатываем прыжок на Пробел (Новый Input System)
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded)
-        {
-            // Формула физики для расчета стартовой скорости прыжка вверх
-            playerVelocity.y = Mathf.Sqrt(jumpHeight * -2.0f * gravityValue);
-        }
-
-        // 4. Применяем гравитацию (скорость падения растет каждый кадр)
+        // 3. Применяем гравитацию
         playerVelocity.y += gravityValue * Time.deltaTime;
-
-        // Двигаем по вертикали
         controller.Move(playerVelocity * Time.deltaTime);
+    }
+
+    private void HandleJump()
+    {
+        // Прыгаем только если стоим на земле
+        if (groundedPlayer)
+        {
+            playerVelocity.y += Mathf.Sqrt(jumpHeight * -3.0f * gravityValue);
+        }
     }
 }

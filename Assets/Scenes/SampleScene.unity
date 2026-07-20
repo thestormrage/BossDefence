@@ -1711,10 +1711,11 @@ GameObject:
   - component: {fileID: 1266956129}
   - component: {fileID: 1266956128}
   - component: {fileID: 1266956127}
-  - component: {fileID: 1266956132}
-  - component: {fileID: 1266956133}
   - component: {fileID: 1266956134}
   - component: {fileID: 1266956135}
+  - component: {fileID: 1266956136}
+  - component: {fileID: 1266956138}
+  - component: {fileID: 1266956137}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Player
@@ -1819,46 +1820,6 @@ Transform:
   - {fileID: 788314981}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!143 &1266956132
-CharacterController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1266956126}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 2
-  m_Radius: 0.5
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &1266956133
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1266956126}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fad154f77e928144fbfee3c15e50a12c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossMovementController
-  moveSpeed: 5
-  jumpHeight: 2
-  gravityValue: -9.81
 --- !u!114 &1266956134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1891,6 +1852,58 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   aoeVisualPrefab: {fileID: 648328014887132337, guid: cbf47f5d7ce00c14283dba97a6d2e549, type: 3}
+--- !u!114 &1266956136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266956126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d6e8caa41edd4948993021899004566, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossInputHandler
+--- !u!114 &1266956137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266956126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fad154f77e928144fbfee3c15e50a12c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossMovementController
+  moveSpeed: 5
+  gravityValue: -9.81
+  jumpHeight: 2
+--- !u!143 &1266956138
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266956126}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1428177772
 GameObject:
   m_ObjectHideFlags: 0
@@ -2462,10 +2475,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveManager
   tankPrefab: {fileID: 8616406603584219538, guid: 23d5924b960d13c4e8b4a333ebcefafb, type: 3}
   healerPrefab: {fileID: 8616406603584219538, guid: 327084365cb7f7a4582629fbc1a2c7af, type: 3}
-  ddPrefab: {fileID: 8616406603584219538, guid: 1f3e18a38e48db74d9fbeeadcce3ef80, type: 3}
+  meleeDDPrefab: {fileID: 8616406603584219538, guid: 1f3e18a38e48db74d9fbeeadcce3ef80, type: 3}
+  rangedDDPrefab: {fileID: 8616406603584219538, guid: 04d8f24e1669f9e4585e6a7ba6250fb8, type: 3}
   spawnPoints:
   - {fileID: 1759433974}
-  bossHealth: {fileID: 1266956134}
+  raids:
+  - raidName: Scouts
+    tanksCount: 1
+    healersCount: 1
+    meleeDDCount: 2
+    rangedDDCount: 2
+  - raidName: Hunters
+    tanksCount: 1
+    healersCount: 2
+    meleeDDCount: 3
+    rangedDDCount: 3
+  - raidName: Final Raid
+    tanksCount: 2
+    healersCount: 4
+    meleeDDCount: 7
+    rangedDDCount: 7
 --- !u!114 &1699111733
 MonoBehaviour:
   m_ObjectHideFlags: 0
