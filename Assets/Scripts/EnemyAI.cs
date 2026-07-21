@@ -2,10 +2,27 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class EnemyAI : MonoBehaviour
+public class EnemyAI : MonoBehaviour, IPoolable
 {
     private NavMeshAgent agent;
     private Transform bossTarget;
+
+    public void OnSpawn()
+    {
+        GameObject boss = GameObject.FindGameObjectWithTag("Player");
+        if (boss != null) bossTarget = boss.transform;
+
+        if (agent != null)
+        {
+            agent.enabled = true;
+            if (agent.isOnNavMesh) agent.ResetPath();
+        }
+    }
+
+    public void OnDespawn()
+    {
+        bossTarget = null;
+    }
 
     private void Awake()
     {

@@ -3,7 +3,7 @@ using UnityEngine.AI;
 using System.Collections.Generic;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class HealerAI : MonoBehaviour
+public class HealerAI : MonoBehaviour, IPoolable
 {
     [Header("Healing Settings")]
     [SerializeField] private float healAmount = 20f;
@@ -19,6 +19,22 @@ public class HealerAI : MonoBehaviour
 
     // Глобальный механизм координации: сколько хилеров сейчас лечат конкретного героя
     private static Dictionary<Health, int> activeHealTargets = new Dictionary<Health, int>();
+
+    public void OnSpawn()
+    {
+        lastHealTime = 0f;
+        currentTarget = null;
+        if (agent != null)
+        {
+            agent.enabled = true;
+            if (agent.isOnNavMesh) agent.ResetPath();
+        }
+    }
+
+    public void OnDespawn()
+    {
+        ClearTarget();
+    }
 
     private void Awake()
     {

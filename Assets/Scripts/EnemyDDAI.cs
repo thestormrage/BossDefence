@@ -5,7 +5,7 @@ using UnityEngine.AI;
 public enum DDType { Melee, Ranged }
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class EnemyDDAI : MonoBehaviour
+public class EnemyDDAI : MonoBehaviour, IPoolable
 {
     [Header("Main Settings")]
     public DDType damageDealerType;
@@ -23,6 +23,25 @@ public class EnemyDDAI : MonoBehaviour
     private NavMeshAgent agent;
     private Transform bossTarget;
     private float lastAttackTime;
+
+    public void OnSpawn()
+    {
+        lastAttackTime = 0f;
+        
+        GameObject boss = GameObject.FindGameObjectWithTag("Player");
+        if (boss != null) bossTarget = boss.transform;
+
+        if (agent != null)
+        {
+            agent.enabled = true;
+            if (agent.isOnNavMesh) agent.ResetPath();
+        }
+    }
+
+    public void OnDespawn()
+    {
+        bossTarget = null;
+    }
 
     private void Awake()
     {
@@ -93,7 +112,7 @@ public class EnemyDDAI : MonoBehaviour
             // Дальний бой: создаем снаряд
             if (projectilePrefab != null && firePoint != null)
             {
-                GameObject proj = Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
+                GameObject proj = PoolManager.Instance.Spawn(projectilePrefab, firePoint.position, firePoint.rotation);
 
                 if (proj.TryGetComponent<Projectile>(out Projectile projectileScript))
                 {

@@ -77,7 +77,7 @@ public class WaveManager : MonoBehaviour
             Vector2 randomCircle = UnityEngine.Random.insideUnitCircle * 3f;
             Vector3 pos = spawnPoint.position + new Vector3(randomCircle.x, 0, randomCircle.y);
 
-            GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
+            GameObject enemy = PoolManager.Instance.Spawn(prefab, pos, Quaternion.identity);
 
             if (enemy.TryGetComponent<Health>(out Health hp))
             {

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class Health : MonoBehaviour
+public class Health : MonoBehaviour, IPoolable
 {
     [Header("Settings")]
     [SerializeField] public float maxHealth = 100f;
@@ -22,6 +22,17 @@ public class Health : MonoBehaviour
     public float GetCurrentHealthPercent()
     {
         return currentHealth / maxHealth;
+    }
+
+    public void OnSpawn()
+    {
+        currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(GetCurrentHealthPercent());
+    }
+
+    public void OnDespawn()
+    {
+        // Очистка при возврате в пул
     }
 
     public void TakeDamage(float amount)
@@ -61,7 +72,14 @@ public class Health : MonoBehaviour
 
         if (!gameObject.CompareTag("Player"))
         {
-            Destroy(gameObject);
+            if (PoolManager.Instance != null)
+            {
+                PoolManager.Instance.Despawn(gameObject);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
 

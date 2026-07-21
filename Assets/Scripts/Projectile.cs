@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Projectile : MonoBehaviour
+public class Projectile : MonoBehaviour, IPoolable
 {
     [SerializeField] private float speed = 15f;
     private float damage;
@@ -13,12 +13,22 @@ public class Projectile : MonoBehaviour
         damage = _damage;
     }
 
+    public void OnSpawn()
+    {
+    }
+
+    public void OnDespawn()
+    {
+        target = null;
+    }
+
     private void Update()
     {
         // Если Босс исчез (умер), снаряд саморазрушается
         if (target == null)
         {
-            Destroy(gameObject);
+            if (PoolManager.Instance != null) PoolManager.Instance.Despawn(gameObject);
+            else Destroy(gameObject);
             return;
         }
 
@@ -44,6 +54,7 @@ public class Projectile : MonoBehaviour
             hp.TakeDamage(damage);
         }
 
-        Destroy(gameObject); // Уничтожаем снаряд после попадания
+        if (PoolManager.Instance != null) PoolManager.Instance.Despawn(gameObject);
+        else Destroy(gameObject);
     }
 }

@@ -2437,7 +2437,6 @@ GameObject:
   - component: {fileID: 865842603}
   - component: {fileID: 865842602}
   - component: {fileID: 865842601}
-  - component: {fileID: 865842600}
   m_Layer: 0
   m_Name: Lava
   m_TagString: Untagged
@@ -2445,28 +2444,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!64 &865842600
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 865842599}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!23 &865842601
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2492,7 +2469,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 30764fbe8b92cab489214bfb4044b7b6, type: 2}
+  - {fileID: 2100000, guid: a7f120b2d7bf9d748b3d3b38db694a2d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4463,6 +4440,7 @@ GameObject:
   - component: {fileID: 1699111733}
   - component: {fileID: 1699111734}
   - component: {fileID: 1699111735}
+  - component: {fileID: 1699111736}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -4590,6 +4568,18 @@ MonoBehaviour:
   victoryPanel: {fileID: 1005548712}
   defeatPanel: {fileID: 439895957}
   playerHealth: {fileID: 1266956134}
+--- !u!114 &1699111736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699111730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8d74f7d2dd7ed340ae5d4c5fcac6d2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PoolManager
 --- !u!1 &1726380794
 GameObject:
   m_ObjectHideFlags: 0

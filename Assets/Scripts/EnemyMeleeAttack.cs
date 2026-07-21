@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class EnemyMeleeAttack : MonoBehaviour
+public class EnemyMeleeAttack : MonoBehaviour, IPoolable
 {
     [Header("Attack Settings")]
     [SerializeField] private float damage = 10f;
@@ -13,6 +13,24 @@ public class EnemyMeleeAttack : MonoBehaviour
     private Health targetHealth;
     private NavMeshAgent agent;
     private float lastAttackTime;
+
+    public void OnSpawn()
+    {
+        lastAttackTime = 0f;
+        
+        GameObject boss = GameObject.FindGameObjectWithTag("Player");
+        if (boss != null)
+        {
+            target = boss.transform;
+            targetHealth = boss.GetComponent<Health>();
+        }
+    }
+
+    public void OnDespawn()
+    {
+        target = null;
+        targetHealth = null;
+    }
 
     private void Awake()
     {
