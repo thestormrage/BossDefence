@@ -433,7 +433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946be5c45388a804f9129a18f8513f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
+  maxHealth: 120
 --- !u!114 &4652137904250072023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -446,8 +446,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c30d8eedc2d26184896aa6f2c5fb7312, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMeleeAttack
-  damage: 10
-  attackCooldown: 1.5
+  damage: 25
+  attackCooldown: 1.2
   attackRange: 2
 --- !u!114 &1967459671921475947
 MonoBehaviour:
@@ -462,8 +462,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDDAI
   damageDealerType: 0
-  damage: 20
-  attackCooldown: 1.5
+  damage: 25
+  attackCooldown: 1.2
   meleeRange: 2.5
   rangedRange: 12
   projectilePrefab: {fileID: 0}

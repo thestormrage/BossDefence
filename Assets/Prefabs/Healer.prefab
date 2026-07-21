@@ -396,7 +396,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 3
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -432,7 +432,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946be5c45388a804f9129a18f8513f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
+  maxHealth: 70
 --- !u!114 &4868475814328285490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -445,8 +445,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69cb016a214c2634694694f18b68a5a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealerAI
-  healAmount: 15
-  healCooldown: 2.5
+  healAmount: 25
+  healCooldown: 2.0
   healRange: 8
   allyLayer:
     serializedVersion: 2

@@ -3205,7 +3205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946be5c45388a804f9129a18f8513f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 10000
+  maxHealth: 1500
   currentHealth: 0
 --- !u!114 &1266956136
 MonoBehaviour:
@@ -3271,10 +3271,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 657219fd45667aa4a8d6e80eec4ac4b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossFireBreath
-  damage: 40
+  damage: 35
   range: 8
   angle: 45
-  cooldown: 2
+  cooldown: 2.5
   fireVfx: {fileID: 1943127677}
 --- !u!114 &1266956140
 MonoBehaviour:
@@ -3288,12 +3288,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60a280a494b9c4847bfe360c2275580f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossCharge
-  damage: 30
+  damage: 40
   dashDistance: 10
   dashDuration: 0.25
   hitRadius: 2.5
   knockbackDistance: 3
-  cooldown: 3
+  cooldown: 4
   dashTrail: {fileID: 335709512}
 --- !u!114 &1266956141
 MonoBehaviour:
@@ -3311,7 +3311,7 @@ MonoBehaviour:
   radius: 6
   knockbackDistance: 4
   knockbackDuration: 0.25
-  cooldown: 4
+  cooldown: 6
   slamVfx: {fileID: 1604934766}
 --- !u!1 &1428177772
 GameObject:

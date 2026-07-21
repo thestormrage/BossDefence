@@ -429,7 +429,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 3
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -465,7 +465,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946be5c45388a804f9129a18f8513f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
+  maxHealth: 60
 --- !u!114 &4652137904250072023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -478,8 +478,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c30d8eedc2d26184896aa6f2c5fb7312, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMeleeAttack
-  damage: 10
-  attackCooldown: 1.5
+  damage: 20
+  attackCooldown: 1.2
   attackRange: 2
 --- !u!114 &1967459671921475947
 MonoBehaviour:
@@ -495,7 +495,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDDAI
   damageDealerType: 1
   damage: 20
-  attackCooldown: 1.5
+  attackCooldown: 1.2
   meleeRange: 2.5
   rangedRange: 12
   projectilePrefab: {fileID: 3417569378491922866, guid: 0785579faab92db4b8fa48b2a82cb9e5, type: 3}
