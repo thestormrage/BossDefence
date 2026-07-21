@@ -97,13 +97,12 @@ public class WaveManager : MonoBehaviour
             if (currentRaidIndex >= raids.Length)
             {
                 // Ищем GameOverManager и вызываем экран победы
-                FindObjectOfType<GameOverManager>().ShowVictory();
+                FindFirstObjectByType<GameOverManager>().ShowVictory();
             }
             else
             {
                 EndCurrentRaid();
             }
-            //EndCurrentRaid();
         }
     }
 
