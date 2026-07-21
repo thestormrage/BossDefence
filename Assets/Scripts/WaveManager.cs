@@ -26,10 +26,13 @@ public class WaveManager : MonoBehaviour
     [Header("Raid Stages")]
     [SerializeField] private RaidComposition[] raids;
 
+    [Header("UI Managers")]
+    [SerializeField] private FinalRaidPreviewUI finalRaidPreviewUI; // Ссылка на наш новый интерфейс
+
     private int currentRaidIndex = 0;
     private int aliveEnemiesCount = 0;
     private bool isRaidActive = false;
-    private bool isSelectingCard = false; // Блокирует пробел во время паузы с картами
+    private bool isSelectingCard = false;
 
     private void Start()
     {
@@ -38,8 +41,6 @@ public class WaveManager : MonoBehaviour
 
     private void Update()
     {
-        // Пробел сработает только для первого рейда (или если мы решим ручной запуск между волнами)
-        // Защита: нельзя запустить рейд, если он уже идет, или если на экране висят карты
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive && !isSelectingCard)
         {
             if (currentRaidIndex < raids.Length)
@@ -52,7 +53,7 @@ public class WaveManager : MonoBehaviour
     private void StartNextRaid()
     {
         isRaidActive = true;
-        isSelectingCard = false; // Снимаем блокировку
+        isSelectingCard = false;
 
         RaidComposition currentRaid = raids[currentRaidIndex];
         Debug.Log($"<color=orange>Начинается этап: {currentRaid.raidName}</color>");
@@ -78,7 +79,6 @@ public class WaveManager : MonoBehaviour
 
             GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
 
-            // WaveManager считает только "своих" врагов
             if (enemy.TryGetComponent<Health>(out Health hp))
             {
                 aliveEnemiesCount++;
@@ -91,7 +91,6 @@ public class WaveManager : MonoBehaviour
     {
         aliveEnemiesCount--;
 
-        // Если рейд активен и врагов не осталось — этап пройден
         if (isRaidActive && aliveEnemiesCount <= 0)
         {
             EndCurrentRaid();
@@ -103,7 +102,7 @@ public class WaveManager : MonoBehaviour
         isRaidActive = false;
         Debug.Log($"<color=yellow>Рейд {currentRaidIndex} зачищен!</color>");
 
-        // 1. Исцеление Босса
+        // 1. Исцеление Босса (BD-09)
         Health bossHealth = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>();
         if (bossHealth != null)
         {
@@ -111,29 +110,43 @@ public class WaveManager : MonoBehaviour
             Debug.Log("<color=green>Дракон полностью исцелён!</color>");
         }
 
-        // 2. Логика перехода и выбора карт
+        // 2. Логика перехода
         if (currentRaidIndex < raids.Length)
         {
-            isSelectingCard = true; // Блокируем пробел
+            isSelectingCard = true; // Блокируем запуск пробелом
 
-            // Вызываем UI выбора карт
-            CardSelectionManager.Instance.ShowCards();
-
-            // Подписываемся на событие выбора карты, чтобы запустить следующий рейд
-            CardSelectionManager.Instance.OnCardSelected += OnCardChosen;
+            // Проверяем, финальный ли это рейд (BD-09)
+            if (currentRaidIndex == raids.Length - 1 && finalRaidPreviewUI != null)
+            {
+                // Перехватываем управление и отображаем панель превью финала
+                finalRaidPreviewUI.ShowPreview(raids[currentRaidIndex], this);
+            }
+            else
+            {
+                // Если рейд обычный (не финальный) — сразу открываем карты
+                OpenCardSelection();
+            }
         }
         else
         {
-            Debug.Log("<color=green>Все 3 рейда зачищены! Здесь будет экран ПОБЕДЫ (BD-10).</color>");
+            // Пока оставляем заглушку, экран победы будет реализован в BD-10
+            Debug.Log("<color=green>Все 3 рейда зачищены!</color>");
+        }
+    }
+
+    // Вызывается из FinalRaidPreviewUI после того, как игрок нажал "Принять бой", или напрямую для обычных волн
+    public void OpenCardSelection()
+    {
+        if (CardSelectionManager.Instance != null)
+        {
+            CardSelectionManager.Instance.ShowCards();
+            CardSelectionManager.Instance.OnCardSelected += OnCardChosen;
         }
     }
 
     private void OnCardChosen(UpgradeCard card)
     {
-        // Обязательно отписываемся, чтобы избежать случайных двойных срабатываний в будущем
         CardSelectionManager.Instance.OnCardSelected -= OnCardChosen;
-
-        // Как только карта выбрана и UI закрыт, автоматически стартуем следующую волну
         StartNextRaid();
     }
 }
