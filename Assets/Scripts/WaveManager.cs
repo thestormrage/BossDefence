@@ -93,7 +93,17 @@ public class WaveManager : MonoBehaviour
 
         if (isRaidActive && aliveEnemiesCount <= 0)
         {
-            EndCurrentRaid();
+            // Проверяем, был ли это последний (финальный) рейд
+            if (currentRaidIndex >= raids.Length)
+            {
+                // Ищем GameOverManager и вызываем экран победы
+                FindObjectOfType<GameOverManager>().ShowVictory();
+            }
+            else
+            {
+                EndCurrentRaid();
+            }
+            //EndCurrentRaid();
         }
     }
 
