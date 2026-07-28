@@ -9,17 +9,30 @@ public class HealthBar : MonoBehaviour
 
     private Transform mainCameraTransform;
 
-    private void Start()
+    private void Awake()
     {
-        // Если скрипт здоровья не привязан вручную, ищем его у родительского объекта
         if (health == null)
             health = GetComponentInParent<Health>();
 
-        if (health != null)
-            health.OnHealthChanged += UpdateHealthBar;
-
         if (Camera.main != null)
             mainCameraTransform = Camera.main.transform;
+    }
+
+    private void OnEnable()
+    {
+        if (health != null)
+        {
+            health.OnHealthChanged += UpdateHealthBar;
+            // Сразу подтягиваем текущее значение — на случай, если бар
+            // включился уже после того, как здоровье изменилось
+            UpdateHealthBar(health.GetCurrentHealthPercent());
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (health != null)
+            health.OnHealthChanged -= UpdateHealthBar;
     }
 
     private void UpdateHealthBar(float healthPercent)
@@ -32,18 +45,9 @@ public class HealthBar : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Эффект Биллборда: заставляем полоску смотреть туда же, куда смотрит камера.
-        // Это исключает искажения при изометрическом или MMO обзоре.
         if (mainCameraTransform != null)
         {
             transform.forward = mainCameraTransform.forward;
         }
-    }
-
-    private void OnDestroy()
-    {
-        // Обязательно отписываемся от событий при уничтожении объекта во избежание утечек
-        if (health != null)
-            health.OnHealthChanged -= UpdateHealthBar;
     }
 }

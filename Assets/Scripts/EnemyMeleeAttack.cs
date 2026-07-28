@@ -35,6 +35,42 @@ public class EnemyMeleeAttack : MonoBehaviour, IPoolable
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        Health health = GetComponent<Health>();
+        if (health != null)
+        {
+            health.OnDeath += HandleDeath;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        Health health = GetComponent<Health>();
+        if (health != null)
+        {
+            health.OnDeath -= HandleDeath;
+        }
+    }
+
+    private void HandleDeath()
+    {
+        if (gameObject.name.ToLower().Contains("tank") && RunModifierManager.Instance != null && RunModifierManager.Instance.IsThreatActive(ThreatType.ExplosiveTanks))
+        {
+            Explode();
+        }
+    }
+
+    private void Explode()
+    {
+        float explosionRadius = 4f;
+        float explosionDamage = 25f;
+        if (target != null && Vector3.Distance(transform.position, target.position) <= explosionRadius)
+        {
+            if (targetHealth != null)
+            {
+                targetHealth.TakeDamage(explosionDamage);
+                Debug.Log($"<color=red>Взрыв танка! Босс получил {explosionDamage} урона.</color>");
+            }
+        }
     }
 
     private void Start()

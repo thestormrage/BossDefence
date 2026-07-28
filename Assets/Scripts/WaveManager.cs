@@ -37,16 +37,74 @@ public class WaveManager : MonoBehaviour
     private void Start()
     {
         Debug.Log("<color=cyan>WaveManager готов. Нажмите ПРОБЕЛ для запуска первого рейда.</color>");
+        
+        if (RunModifierManager.Instance != null && RunModifierManager.Instance.IsBonusActive(BonusType.ExtraStartCard))
+        {
+            Debug.Log("<color=cyan>Бонус: Дополнительная стартовая карта!</color>");
+            isSelectingCard = true;
+            // Небольшая задержка, чтобы UI успел проинициализироваться
+            Invoke(nameof(OpenCardSelection), 0.1f);
+        }
     }
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive && !isSelectingCard)
+        //if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive && !isSelectingCard)
+        //{
+        //    if (currentRaidIndex < raids.Length)
+        //    {
+        //        StartNextRaid();
+        //    }
+        //}
+    }
+
+    private void OnEnable()
+    {
+        if (RunStateManager.Instance != null)
+            RunStateManager.Instance.OnStateChanged += HandleStateChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (RunStateManager.Instance != null)
+            RunStateManager.Instance.OnStateChanged -= HandleStateChanged;
+    }
+
+    private void HandleStateChanged(RunState oldState, RunState newState)
+    {
+        if (newState == RunState.RaidActive &&
+        (oldState == RunState.Lair ||
+         oldState == RunState.RewardSelection ||
+         oldState == RunState.FinalPrep))
         {
             if (currentRaidIndex < raids.Length)
             {
                 StartNextRaid();
             }
+        }
+
+        if (newState == RunState.RewardSelection || newState == RunState.FinalPrep)
+        {
+            HealBossToFull();
+
+            if (newState == RunState.FinalPrep && finalRaidPreviewUI != null)
+            {
+                finalRaidPreviewUI.ShowPreview(raids[currentRaidIndex], this);
+            }
+            else
+            {
+                OpenCardSelection();
+            }
+        }
+    }
+
+    private void HealBossToFull()
+    {
+        Health bossHealth = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>();
+        if (bossHealth != null)
+        {
+            bossHealth.HealToMax();
+            Debug.Log("<color=green>Дракон полностью исцелён!</color>");
         }
     }
 
@@ -82,26 +140,60 @@ public class WaveManager : MonoBehaviour
             if (enemy.TryGetComponent<Health>(out Health hp))
             {
                 aliveEnemiesCount++;
+                hp.OnDeath -= HandleRaidEnemyDeath;
                 hp.OnDeath += HandleRaidEnemyDeath;
+
+                Debug.Log($"<color=grey>[SPAWN] {prefab.name} → alive={aliveEnemiesCount}, registry={HeroRegistry.ActiveHeroes.Count}</color>");
+            }
+            else
+            {
+                Debug.LogError($"<color=red>[SPAWN FAIL] На префабе {prefab.name} нет компонента Health! Он не будет учтён в счётчике.</color>");
             }
         }
     }
 
+    //private void HandleRaidEnemyDeath()
+    //{
+    //    aliveEnemiesCount--;
+
+    //    if (isRaidActive && aliveEnemiesCount <= 0)
+    //    {
+    //        // Проверяем, был ли это последний (финальный) рейд
+    //        if (currentRaidIndex >= raids.Length)
+    //        {
+    //            // Ищем GameOverManager и вызываем экран победы
+    //            FindFirstObjectByType<GameOverManager>().ShowVictory();
+    //        }
+    //        else
+    //        {
+    //            EndCurrentRaid();
+    //        }
+    //    }
+    //}
+
     private void HandleRaidEnemyDeath()
     {
         aliveEnemiesCount--;
+        Debug.Log($"<color=grey>[DEATH] alive={aliveEnemiesCount}, registry={HeroRegistry.ActiveHeroes.Count}</color>");
 
         if (isRaidActive && aliveEnemiesCount <= 0)
         {
-            // Проверяем, был ли это последний (финальный) рейд
-            if (currentRaidIndex >= raids.Length)
+            isRaidActive = false;
+
+            bool wasFinalRaid = (currentRaidIndex >= raids.Length);
+
+            if (wasFinalRaid)
             {
-                // Ищем GameOverManager и вызываем экран победы
-                FindFirstObjectByType<GameOverManager>().ShowVictory();
+                RunStateManager.Instance.ChangeState(RunState.Victory);
+            }
+            else if (currentRaidIndex == raids.Length - 1)
+            {
+                // Следующим будет финальный рейд — нужен превью состава + карта №3
+                RunStateManager.Instance.ChangeState(RunState.FinalPrep);
             }
             else
             {
-                EndCurrentRaid();
+                RunStateManager.Instance.ChangeState(RunState.RewardSelection);
             }
         }
     }
@@ -156,6 +248,10 @@ public class WaveManager : MonoBehaviour
     private void OnCardChosen(UpgradeCard card)
     {
         CardSelectionManager.Instance.OnCardSelected -= OnCardChosen;
-        StartNextRaid();
+
+        // Больше не спавним волну напрямую — просто сообщаем,
+        // что игра готова продолжить бой. Спавн запустится
+        // сам, через HandleStateChanged выше.
+        RunStateManager.Instance.ChangeState(RunState.RaidActive);
     }
 }

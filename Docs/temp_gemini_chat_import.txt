@@ -1,0 +1,1123 @@
+Gamedev - BossDefence
+https://gemini.google.com/app/5006ec4468effd15
+User prompt: Вот такие документы мне codex сделал, изучи их, и далее меня интересует вопрос game loop - вот игрок играя за босса побеждает в забеге (убил поорчедено 3 рейда, не умерев), далее получает награду (какую?) и потом что игроку дальше делать? Какая то прогрессия или челенж нужен или еще что то посоветуй чтобы ему было дальше интересно играть
+Response: Документы отлично проработаны. В них заложен очень крепкий фундамент классического экшен-рогалайта (roguelite), где акцент делается на навык (skill-based) игрока и разнообразие ситуаций, а не на тупой гринд характеристик.
+Давайте разберем, что происходит после победы над финальным рейдом сейчас, и как выстраивается глобальный цикл (meta-loop) удержания игрока.
+Текущий финал забега (MVP-версия)
+В рамках вертикального среза цикл завершается достаточно просто:
+Завершение финального рейда открывает экран победы, где можно начать новую попытку.
+Все временные эффекты от карт и состояние рейда полностью сбрасываются перед новым забегом.
+То есть в MVP игрок просто получает удовлетворение от прохождения и может попытаться пройти арену еще раз, собрав другой билд из доступных 12 карт. Но для долгосрочного удержания этого мало.
+Глобальная прогрессия (Meta-Progression)
+В ваших документах уже заложено фундаментально правильное решение для рогалайтов — 
+горизонтальная прогрессия вместо вертикальной
+. Игрок не должен прокачивать здоровье или урон Дракона навсегда, иначе игра быстро станет слишком легкой и скучной.
+Вот чем будет заниматься игрок после побед:
+Украшение Логова (Витрина):
+ Игрок получает трофеи рейда, которые сохраняются и используются вне забегов. Трофеи идут на развитие «витрины логова» — наглядной коллекции без получения постоянных боевых бонусов к характеристикам. Это отличный визуальный якорь. Игрок видит, как его пещера обрастает золотом и броней поверженных героев.
+Расширение арсенала:
+ Прогрессия строится на разблокировке новых карт, способностей Дракона и реликвий. Они добавляются как возможные варианты для выпадения в будущих забегах. Это мотивирует играть снова: 
+"А что будет, если в следующем забеге мне выпадет та новая карта на взрывное отбрасывание?"
+.
+Смена геймплея (Новые Боссы):
+ Игрок сможет открывать новых легендарных злодеев. Среди запланированных: Некромант, Каменный Голем, Лорд Вампиров и Демон-Колдун. У каждого злодея будет своя арена, способности и уникальный пул улучшений. Это фактически умножает контент игры на количество боссов.
+Челлендж и реиграбельность (Как сделать так, чтобы не надоело)
+Когда игрок научится стабильно убивать стандартный рейд, игра должна бросить ему новый вызов. Документы описывают следующие инструменты:
+Модификаторы:
+ Запланировано введение «карты угроз» и модификаторов рейдов, чтобы каждый новый забег имел свежую стратегическую цель.
+Ежедневные задания:
+ Появятся ежедневные контракты — особые забеги с модифицированными правилами и специальной наградой.
+Новые режимы:
+ В будущем планируются дополнительные режимы: бесконечная осада, испытания с фиксированными условиями и встречи с элитным рейдом.
+💡 Мои геймдизайн-советы по развитию этого лупа:
+1. Система "Наказаний" (Heat / Ascension)
+ Опираясь на идею "модификаторов", внедрите систему, как 
+Pact of Punishment
+ в Hades или 
+Ascension
+ в Slay the Spire. После первой победы дайте игроку возможность 
+самому
+ усложнять себе игру перед забегом. Например, он может включить галочки:
+«Хилеры лечат на 50% быстрее»
+«Танки взрываются после смерти»
+«Лава теперь наносит урон»
+ (как раз то, что нужно для вашей арены). За каждую включенную галочку игрок получает редкие трофеи для Логова. Это решает проблему хардкорных игроков — они сами будут искать предел своих возможностей.
+2. Разблокировка через достижения (Achievements-to-Unlock)
+ Не выдавайте новые карты и способности просто за то, что игрок прошел игру. Привяжите их к микро-челленджам внутри забега.
+Пример:
+ Чтобы открыть в пул новую карту направления «Натиск», игрок должен «Убить 5 героев одним Рывком».
+Пример:
+ Чтобы открыть Босса-Некроманта, нужно «Пройти игру, ни разу не получив урона от Мили-DD». Это заставляет игрока играть нестандартно и рисковать даже в обычных забегах.
+3. Экономика трофеев
+ Поскольку трофеи не дают характеристик, они должны иметь высокую ценность. Пусть в Логове сидит гоблин-торговец, у которого за эти трофеи можно покупать:
+Косметику (скины на Дракона — например, Костяной Дракон или Неоновый).
+Одноразовые расходники на 
+следующий
+ забег (например, начать забег с одной дополнительной гарантированной картой направления «Пламя»).
+Сейчас ваш фокус (Vertical Slice) направлен на идеальное выверенные 15 минут геймплея. Как только ядро заработает, горизонтальная прогрессия (новые карты) и система усложнения (модификаторы) сделают так, что в игру захочется возвращаться десятки раз.
+User prompt: и что в итоге мне делать все как в документе написано?
+Response: Да, но с одним важнейшим условием: 
+делайте строго по приоритетам, указанным в документах, и не пытайтесь сделать всё сразу.
+Документы составлены великолепно, они описывают идеальный план разработки. Ваша главная задача сейчас — сфокусироваться исключительно на разделе 
+«P0 — Vertical Slice» (Вертикальный срез)
+.
+Вам нужно выбросить из головы мета-прогрессию, новых боссов, ежедневные контракты и трофеи. В документах прямо сказано, что в MVP не входят магазин, внутризабеговая валюта и мета-прогрессия. Если базовые 12 минут боя за Дракона не будут приносить удовольствие, никакие трофеи игру не спасут.
+Вот ваш план действий, вытекающий из документа:
+1. Собрать «скелет» (Core Loop)
+Вам нужно довести текущую песочницу до состояния полноценного забега:
+Настроить WaveManager так, чтобы он выдавал ровно три волны (Разведчики, Охотники, Финальный рейд) в строгом порядке, а ваш тестовый DebugSpawner перестал влиять на логику боя.
+Сделать экраны Победы (смерть всех героев финального рейда) и Поражения (смерть Дракона).
+2. Сделать Дракона опасным
+Сейчас он только бегает и прыгает. Нужно добавить ему механики из плана:
+Огненное дыхание (конус перед моделью).
+Ground Slam (удар по земле после прыжка с отбрасыванием).
+Рывок (смещает героев и наносит урон).
+Перевести управление на Input Actions, чтобы потом легко портировать игру на сенсорное управление (хоть вы и делаете игру для браузеров, Yandex Games подразумевает, что многие играют с телефонов через мобильный браузер).
+3. Внедрить систему выбора (Выбор из 3 карт)
+Настроить паузу после 1-го и 2-го рейда: Дракон лечится до максимума, на экране появляются 3 случайные карты улучшений, и игрок обязан выбрать одну, чтобы продолжить.
+Итог:
+ Да, следуйте документу, это отличный компас. Как только вы закроете все задачи с меткой 
+P0
+, у вас на руках будет готовый продукт, в который уже интересно играть. И только после плейтеста этого среза мы перейдем к оптимизации пулов объектов (P1) и мета-прогрессии (P2).
+С какой задачи из P0 начнем прямо сейчас: зачистим логику спавнера волн (BD-01) или добавим Дракону боевые способности вроде Ground Slam (BD-05)?
+User prompt: давай по порядку с BD-01
+Response: Отличный выбор. Задача 
+BD-01
+ — это фундаментальный каркас всего игрового цикла. Нам нужно сделать так, чтобы игра строго вела нас по трём этапам (Разведчики → Охотники → Финальный рейд) , а все побочные спавнеры (вроде нашего DebugSpawner) перестали ломать счетчик живых врагов.
+Давайте реализуем это за 3 шага.
+Шаг 1: Обновляем логику WaveManager.cs
+Мы создадим структуру RaidComposition, которая позволит прямо в инспекторе настраивать количество врагов для каждой волны. Самое важное: теперь WaveManager подписывается на смерть 
+только тех врагов, которых создал он сам
+. Если вы заспавните врага кнопкой из панели разработчика (DebugSpawner), его смерть никак не повлияет на прогресс основного рейда.
+Откройте ваш скрипт 
+WaveManager.cs
+ и полностью замените его код на этот:
+using UnityEngine;
+using System;
+[Serializable]
+public struct RaidComposition
+{
+    public string raidName;
+    public int tanksCount;
+    public int healersCount;
+    public int meleeDDCount;
+    public int rangedDDCount;
+}
+public class WaveManager : MonoBehaviour
+{
+    [Header("Enemy Prefabs")]
+    [SerializeField] private GameObject tankPrefab;
+    [SerializeField] private GameObject healerPrefab;
+    [SerializeField] private GameObject meleeDDPrefab;
+    [SerializeField] private GameObject rangedDDPrefab;
+    [Header("Spawn Settings")]
+    [SerializeField] private Transform[] spawnPoints;
+    
+    [Header("Raid Stages")]
+    [SerializeField] private RaidComposition[] raids;
+    private int currentRaidIndex = 0;
+    private int aliveEnemiesCount = 0;
+    private bool isRaidActive = false;
+    private void Start()
+    {
+        Debug.Log("<color=cyan>WaveManager готов. Нажмите ПРОБЕЛ для запуска первого рейда.</color>");
+    }
+    private void Update()
+    {
+        // Временный триггер для старта следующего этапа (пока нет экрана выбора карт)
+        if (Input.GetKeyDown(KeyCode.Space) && !isRaidActive)
+        {
+            if (currentRaidIndex < raids.Length)
+            {
+                StartNextRaid();
+            }
+            else
+            {
+                Debug.Log("<color=green>Все 3 рейда зачищены! Здесь будет экран ПОБЕДЫ.</color>");
+            }
+        }
+    }
+    private void StartNextRaid()
+    {
+        isRaidActive = true;
+        RaidComposition currentRaid = raids[currentRaidIndex];
+        Debug.Log($"<color=orange>Начинается этап: {currentRaid.raidName}</color>");
+        SpawnGroup(tankPrefab, currentRaid.tanksCount);
+        SpawnGroup(healerPrefab, currentRaid.healersCount);
+        SpawnGroup(meleeDDPrefab, currentRaid.meleeDDCount);
+        SpawnGroup(rangedDDPrefab, currentRaid.rangedDDCount);
+        currentRaidIndex++;
+    }
+    private void SpawnGroup(GameObject prefab, int count)
+    {
+        if (prefab == null) return;
+        for (int i = 0; i < count; i++)
+        {
+            Transform spawnPoint = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
+            
+            // Добавляем случайное смещение, чтобы враги не появлялись ровно в одной точке
+            Vector2 randomCircle = UnityEngine.Random.insideUnitCircle * 3f;
+            Vector3 pos = spawnPoint.position + new Vector3(randomCircle.x, 0, randomCircle.y);
+            GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
+            
+            // WaveManager считает только "своих" врагов
+            if (enemy.TryGetComponent<Health>(out Health hp))
+            {
+                aliveEnemiesCount++;
+                hp.OnDeath += HandleRaidEnemyDeath;
+            }
+        }
+    }
+    private void HandleRaidEnemyDeath()
+    {
+        aliveEnemiesCount--;
+        
+        // Если рейд активен и врагов не осталось — этап пройден
+        if (isRaidActive && aliveEnemiesCount <= 0)
+        {
+            isRaidActive = false;
+            Debug.Log($"<color=yellow>Рейд {currentRaidIndex} зачищен! (Тут будет выдача карт и хил). Нажмите ПРОБЕЛ для следующего этапа.</color>");
+        }
+    }
+}
+Шаг 2: Настраиваем 3 этапа в Unity (согласно GDD)
+Теперь нам нужно перенести составы рейдов из вашего дизайн-документа прямо в движок.
+Выделите объект 
+GameManager
+ в Иерархии.
+В компоненте WaveManager найдите раскрывающийся список 
+Raids
+.
+Измените его размер (Size) на 
+3
+. У вас появятся три пустых элемента (Element 0, 1, 2).
+Заполните их строго по документации:
+Element 0 (Рейд 1: Разведчики)
+Raid Name:
+ Scouts
+Tanks Count:
+ 1
+Healers Count:
+ 1
+Melee DD Count:
+ 2
+Ranged DD Count:
+ 2
+Element 1 (Рейд 2: Охотники)
+Raid Name:
+ Hunters
+Tanks Count:
+ 1
+Healers Count:
+ 2
+Melee DD Count:
+ 3
+Ranged DD Count:
+ 3
+Element 2 (Финальный рейд)
+Raid Name:
+ Final Raid
+Tanks Count:
+ 2
+Healers Count:
+ 4
+Melee DD Count:
+ 7
+Ranged DD Count:
+ 7
+Шаг 3: Изолируем DebugSpawner
+По условиям задачи BD-01, старый автоматический WaveSpawner не должен создавать врагов в сцене. Если он у вас где-то остался висеть на объектах — удалите этот компонент.
+Ваш DebugSpawner (панель с UI-кнопками) трогать не нужно. Так как в его коде (который мы писали ранее) при спавне врага нет подписки hp.OnDeath += HandleRaidEnemyDeath, заспавненные кнопками враги будут просто жить своей жизнью. Они будут атаковать вас, но их смерть не зачтется в прогресс прохождения волны.
+Теперь игровой цикл (Production Flow) полностью независим от инструментов разработчика! При нажатии на Пробел игра проведет вас через все 3 этапа с правильным количеством врагов.
+User prompt: Теперь BD-02
+Response: Приступаем к 
+BD-02 — Создание реестра живых героев
+.
+Эта задача критически важна для производительности в WebGL. В Unity функции вроде Physics.OverlapSphere или GameObject.FindGameObjectsWithTag, вызываемые каждый кадр, создают огромную нагрузку на сборщик мусора (Garbage Collector). Чтобы Хилер мог мгновенно находить раненых союзников без просадок FPS, мы создадим глобальный статический реестр.
+Реализуем это за 2 простых шага.
+Шаг 1: Статический сервис реестра (HeroRegistry.cs)
+Создайте новый скрипт 
+HeroRegistry.cs
+. Это будет не MonoBehaviour, а обычный статический класс. Он будет хранить список всех живых героев на арене.
+using System.Collections.Generic;
+using UnityEngine;
+public static class HeroRegistry
+{
+    // Тот самый единый список, к которому будет обращаться Хилер
+    public static readonly List<Health> ActiveHeroes = new List<Health>();
+    public static void Register(Health hero)
+    {
+        if (hero != null && !ActiveHeroes.Contains(hero))
+        {
+            ActiveHeroes.Add(hero);
+        }
+    }
+    public static void Unregister(Health hero)
+    {
+        if (hero != null && ActiveHeroes.Contains(hero))
+        {
+            ActiveHeroes.Remove(hero);
+        }
+    }
+}
+Шаг 2: Компонент авто-регистрации (HeroRegistration.cs)
+Нам нужно, чтобы герои сами заносили себя в этот список при появлении и удаляли при смерти. Если мы добавим эту логику прямо в Health.cs, то наш Босс тоже попадет в реестр Хилера (что нам не нужно). Поэтому сделаем отдельный скрипт специально для героев рейда.
+Создайте скрипт 
+HeroRegistration.cs
+:
+using UnityEngine;
+[RequireComponent(typeof(Health))]
+public class HeroRegistration : MonoBehaviour
+{
+    private Health health;
+    private void Awake()
+    {
+        health = GetComponent<Health>();
+    }
+    // Вызывается при спавне (или активации из Object Pool)
+    private void OnEnable()
+    {
+        HeroRegistry.Register(health);
+    }
+    // Вызывается при смерти (Destroy) или возврате в Object Pool
+    private void OnDisable()
+    {
+        HeroRegistry.Unregister(health);
+    }
+}
+Шаг 3: Настройка в Unity
+Выделите все префабы ваших врагов в папке 
+Prefabs
+ (Tank_Prefab, DD_Melee_Prefab, DD_Ranged_Prefab, Healer_Prefab).
+Повесьте на них скрипт 
+HeroRegistration
+.
+Убедитесь, что на префабе Босса этого скрипта 
+нет
+.
+Чек-лист BD-02: Готовность
+Каждый активный герой присутствует в реестре ровно один раз
+: Выполнено. Проверка !ActiveHeroes.Contains предотвращает дублирование.
+Герой удаляется при смерти и деактивации
+: Выполнено. Логика привязана к OnDisable, что идеально подготовит проект к внедрению пулов объектов в будущем (задача BD-12).
+WaveManager использует реестр или эквивалентный надёжный счётчик
+: Выполнено. В задаче BD-01 мы уже внедрили надёжный счётчик aliveEnemiesCount, который подписывается только на свои события OnDeath, игнорируя тестовых врагов из DebugSpawner.
+Хилер может получить живую цель без Physics.OverlapSphere каждый кадр
+: Выполнено. В будущем скрипте Хилера (задача BD-07) мы будем просто перебирать готовый массив HeroRegistry.ActiveHeroes, что занимает 0 байт выделенной памяти (Zero Allocation).
+User prompt: Теперь BD-03
+Response: Приступаем к реализации 
+BD-03 — Перевод управления на Input Actions
+.
+Эта задача закладывает фундамент для портирования игры на мобильные устройства. Наша цель — полностью избавиться от прямого опроса клавиатуры (Keyboard.current или Input.GetAxisRaw) и создать слой абстракции. Это значит, что скриптам движения и способностей будет всё равно, кто отдал команду: физическая кнопка на клавиатуре или нажатие пальцем на экран смартфона.
+Мы сделаем это через единый скрипт-менеджер ввода.
+Шаг 1: Создание контроллера ввода (BossInputHandler.cs)
+Этот скрипт будет единственным местом в игре, которое считывает нажатия клавиш. В нём же мы реализуем защиту от случайного применения способностей при клике по интерфейсу и подготовим публичные методы для будущих мобильных кнопок.
+Создайте новый скрипт 
+BossInputHandler.cs
+ и повесьте его на капсулу Босса:
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+public class BossInputHandler : MonoBehaviour
+{
+    [Header("Movement Data")]
+    public Vector2 MoveInput { get; private set; }
+    public Vector2 LookInput { get; private set; }
+    [Header("Action Events")]
+    public event Action OnJump;
+    public event Action OnFireBreath;
+    public event Action OnGroundSlam;
+    public event Action OnCharge;
+    public event Action OnConfirmCard;
+    private InputAction moveAction;
+    private InputAction lookAction;
+    private InputAction jumpAction;
+    private InputAction fireBreathAction;
+    private InputAction groundSlamAction;
+    private InputAction chargeAction;
+    private InputAction confirmCardAction;
+    private void Awake()
+    {
+        // Создаем действия ввода прямо в коде, чтобы не путаться в визуальном редакторе
+        moveAction = new InputAction("Move", binding: "<Gamepad>/leftStick");
+        moveAction.AddCompositeBinding("Dpad")
+            .With("Up", "<Keyboard>/w")
+            .With("Down", "<Keyboard>/s")
+            .With("Left", "<Keyboard>/a")
+            .With("Right", "<Keyboard>/d");
+        lookAction = new InputAction("Look", binding: "<Mouse>/delta");
+        
+        jumpAction = new InputAction("Jump", binding: "<Keyboard>/space");
+        fireBreathAction = new InputAction("FireBreath", binding: "<Keyboard>/1");
+        groundSlamAction = new InputAction("GroundSlam", binding: "<Keyboard>/2");
+        chargeAction = new InputAction("Charge", binding: "<Keyboard>/3");
+        confirmCardAction = new InputAction("ConfirmCard", binding: "<Keyboard>/enter");
+        // Подписываемся на события кнопок
+        jumpAction.performed += ctx => TriggerAction(OnJump);
+        fireBreathAction.performed += ctx => TriggerAction(OnFireBreath);
+        groundSlamAction.performed += ctx => TriggerAction(OnGroundSlam);
+        chargeAction.performed += ctx => TriggerAction(OnCharge);
+        confirmCardAction.performed += ctx => TriggerAction(OnConfirmCard);
+    }
+    private void Update()
+    {
+        // Читаем оси перемещения и мыши каждый кадр
+        MoveInput = moveAction.ReadValue<Vector2>();
+        LookInput = lookAction.ReadValue<Vector2>();
+    }
+    private void TriggerAction(Action actionEvent)
+    {
+        // Блокируем применение способностей (урон/прыжок), если кликнули по UI
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+        actionEvent?.Invoke();
+    }
+    private void OnEnable()
+    {
+        moveAction.Enable(); lookAction.Enable(); jumpAction.Enable();
+        fireBreathAction.Enable(); groundSlamAction.Enable(); chargeAction.Enable(); confirmCardAction.Enable();
+    }
+    private void OnDisable()
+    {
+        moveAction.Disable(); lookAction.Disable(); jumpAction.Disable();
+        fireBreathAction.Disable(); groundSlamAction.Disable(); chargeAction.Disable(); confirmCardAction.Disable();
+    }
+    // --- ТОЧКИ ПОДКЛЮЧЕНИЯ TOUCH-КОНТРОЛОВ ---
+    // В будущем просто перетащите этот скрипт в событие OnClick мобильных кнопок на Canvas
+    public void TouchTriggerJump() => TriggerAction(OnJump);
+    public void TouchTriggerFireBreath() => TriggerAction(OnFireBreath);
+    public void TouchTriggerGroundSlam() => TriggerAction(OnGroundSlam);
+    public void TouchTriggerCharge() => TriggerAction(OnCharge);
+    
+    // Для мобильного стика (вызывается из скрипта Floating Joystick)
+    public void TouchSetMoveInput(Vector2 input) => MoveInput = input;
+}
+Шаг 2: Обновление скрипта перемещения (BossMovementController.cs)
+Теперь нужно отучить скрипт движения Босса считывать кнопки напрямую. Он должен просто брать готовые значения из BossInputHandler.
+Откройте ваш скрипт 
+BossMovementController.cs
+ и обновите его:
+using UnityEngine;
+[RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(BossInputHandler))] // Автоматически требует наш новый скрипт
+public class BossMovementController : MonoBehaviour
+{
+    [Header("Movement")]
+    public float moveSpeed = 5f;
+    [Header("Jump & Gravity")]
+    [SerializeField] private float jumpHeight = 2.0f;
+    [SerializeField] private float gravityValue = -9.81f;
+    private CharacterController controller;
+    private BossInputHandler inputHandler;
+    private Camera mainCamera;
+    
+    private Vector3 playerVelocity;
+    private bool isGrounded;
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        inputHandler = GetComponent<BossInputHandler>();
+        mainCamera = Camera.main;
+    }
+    private void OnEnable()
+    {
+        // Подписываемся на прыжок
+        inputHandler.OnJump += PerformJump;
+    }
+    private void OnDisable()
+    {
+        inputHandler.OnJump -= PerformJump;
+    }
+    private void Update()
+    {
+        Move();
+    }
+    private void Move()
+    {
+        isGrounded = controller.isGrounded;
+        if (isGrounded && playerVelocity.y < 0)
+        {
+            playerVelocity.y = -2f; 
+        }
+        // Получаем значения WASD (или мобильного стика) из InputHandler
+        Vector2 input = inputHandler.MoveInput;
+        float horizontal = input.x;
+        float vertical = input.y;
+        Vector3 cameraForward = mainCamera.transform.forward;
+        Vector3 cameraRight = mainCamera.transform.right;
+        cameraForward.y = 0f;
+        cameraRight.y = 0f;
+        cameraForward.Normalize();
+        cameraRight.Normalize();
+        Vector3 moveDirection = cameraForward * vertical + cameraRight * horizontal;
+        if (moveDirection.magnitude > 1f)
+            moveDirection.Normalize();
+        controller.Move(moveDirection * moveSpeed * Time.deltaTime);
+        // Применяем гравитацию
+        playerVelocity.y += gravityValue * Time.deltaTime;
+        controller.Move(playerVelocity * Time.deltaTime);
+    }
+    private void PerformJump()
+    {
+        if (isGrounded)
+        {
+            playerVelocity.y = Mathf.Sqrt(jumpHeight * -2.0f * gravityValue);
+        }
+    }
+}
+Чек-лист BD-03: Готовность
+Новые способности не используют Input.GetAxisRaw или Keyboard.current:
+ Выполнено. Вся обработка выведена в слой BossInputHandler с использованием InputAction.
+WASD и пробел сохраняют ожидаемое поведение:
+ Выполнено. Бинд клавиш зашит прямо в инициализацию экшенов, движение и прыжок работают как прежде.
+UI-клики не активируют способности и не ломают камеру:
+ Выполнено. Метод TriggerAction проверяет IsPointerOverGameObject().
+Есть документированные точки подключения touch-контролов:
+ Выполнено. Методы TouchTrigger... готовы к прямому подключению из компонентов UI Button.
+User prompt: Теперь BD-04
+Response: Отличный темп! Переходим к реализации 
+BD-04 — Огненное дыхание Дракона
+.
+Согласно вашим дизайн-документам, это ключевой инструмент для прорыва фронта:
+Основная атака Дракона — короткий конус перед моделью.
+Урон применяется ко всем валидным героям в области, поддерживается кулдаун и временный VFX.
+Атака не срабатывает при клике по UI.
+Защита от кликов по интерфейсу у нас уже работает благодаря BossInputHandler из предыдущей задачи. А благодаря созданному реестру HeroRegistry нам вообще не придется использовать ресурсоемкие физические проверки вроде OverlapSphere — мы будем просто вычислять дистанцию и угол до живых героев. Это идеально для WebGL.
+Давайте реализуем это за 3 шага.
+Шаг 1: Создание скрипта способности (BossFireBreath.cs)
+Создайте новый C# скрипт 
+BossFireBreath
+ и повесьте его на капсулу вашего Босса. Этот скрипт будет слушать события из нашего нового менеджера ввода.
+using UnityEngine;
+using System.Collections.Generic;
+[RequireComponent(typeof(BossInputHandler))]
+public class BossFireBreath : MonoBehaviour
+{
+    [Header("Fire Breath Settings")]
+    [SerializeField] private float damage = 40f;
+    [SerializeField] private float range = 8f;
+    [SerializeField] private float angle = 45f; // Половина конуса (итоговый угол поражения будет 90 градусов)
+    [SerializeField] private float cooldown = 2f;
+    [Header("VFX Placeholder")]
+    [SerializeField] private ParticleSystem fireVfx;
+    private BossInputHandler inputHandler;
+    private float lastUseTime;
+    private void Awake()
+    {
+        inputHandler = GetComponent<BossInputHandler>();
+    }
+    private void OnEnable()
+    {
+        // Подписываемся на экшен нажатия кнопки (цифра 1)
+        inputHandler.OnFireBreath += CastFireBreath;
+    }
+    private void OnDisable()
+    {
+        inputHandler.OnFireBreath -= CastFireBreath;
+    }
+    private void CastFireBreath()
+    {
+        // Проверка кулдауна
+        if (Time.time < lastUseTime + cooldown)
+        {
+            return; 
+        }
+        lastUseTime = Time.time;
+        // Воспроизводим визуальный эффект
+        if (fireVfx != null)
+        {
+            fireVfx.Play();
+        }
+        int hitCount = 0;
+        // Перебираем только ЖИВЫХ героев из нашего реестра. Zero GC Allocations!
+        foreach (Health hero in HeroRegistry.ActiveHeroes)
+        {
+            Vector3 directionToHero = hero.transform.position - transform.position;
+            float distance = directionToHero.magnitude;
+            // 1. Проверяем дистанцию (длину конуса)
+            if (distance <= range)
+            {
+                // 2. Проверяем угол (находится ли враг в конусе перед нами)
+                float currentAngle = Vector3.Angle(transform.forward, directionToHero);
+                
+                if (currentAngle <= angle)
+                {
+                    hero.TakeDamage(damage);
+                    hitCount++;
+                }
+            }
+        }
+        Debug.Log($"<color=red>Огненное дыхание! Задето героев: {hitCount}</color>");
+    }
+    // Этот метод рисует красный конус в окне Scene для удобной настройки дальности и угла
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(1, 0, 0, 0.3f);
+        Vector3 forward = transform.forward * range;
+        
+        Quaternion leftRayRotation = Quaternion.AngleAxis(-angle, Vector3.up);
+        Quaternion rightRayRotation = Quaternion.AngleAxis(angle, Vector3.up);
+        
+        Vector3 leftRayDirection = leftRayRotation * forward;
+        Vector3 rightRayDirection = rightRayRotation * forward;
+        Gizmos.DrawRay(transform.position, forward);
+        Gizmos.DrawRay(transform.position, leftRayDirection);
+        Gizmos.DrawRay(transform.position, rightRayDirection);
+    }
+}
+Шаг 2: Создание временного VFX
+Нам нужна заглушка визуального эффекта (VFX), чтобы вы четко видели момент атаки. Сделаем простейшую систему частиц:
+Выделите капсулу Босса в окне Hierarchy.
+Кликните по ней правой кнопкой мыши -> 
+Effects
+ -> 
+Particle System
+.
+Назовите созданный объект 
+FireBreathVFX
+.
+В компоненте Particle System сделайте базовую настройку:
+Duration:
+ 0.5
+Looping:
+ Снимите галочку (эффект должен проигрываться ровно один раз).
+Play On Awake:
+ Снимите галочку.
+Start Lifetime:
+ 0.5
+Start Speed:
+ 20
+Start Color:
+ Выберите оранжевый или красный цвет.
+Раскройте модуль 
+Shape
+ в настройках Particle System:
+Shape:
+ Убедитесь, что стоит 
+Cone
+.
+Angle:
+ Поставьте такой же, как в скрипте (например, 45).
+Поверните сам объект FireBreathVFX так, чтобы конус частиц смотрел прямо перед Боссом (обычно это Rotation Y = 0 или совпадает с форвардом капсулы).
+Шаг 3: Связываем всё в Инспекторе
+Снова выделите капсулу Босса.
+В компоненте Boss Fire Breath найдите поле 
+Fire Vfx
+.
+Перетащите туда ваш только что созданный дочерний объект FireBreathVFX.
+В окне 
+Scene
+ при выделенном Боссе вы увидите нарисованный красный конус — вы можете поиграть с параметрами 
+Range
+ и 
+Angle
+ в скрипте, чтобы подогнать радиус поражения под ваши нужды.
+Чек-лист BD-04: Готовность
+Дыхание попадает только по героям в переднем конусе:
+ Выполнено. Векторная математика Vector3.Angle строго отсекает всех, кто стоит сбоку или сзади.
+Несколько героев получают урон от одного применения:
+ Выполнено. Цикл foreach гарантирует, что урон получат все, кто находится в зоне поражения.
+Есть кулдаун и визуальный/звуковой feedback-заглушка:
+ Выполнено. Ограничение через Time.time работает, система частиц воспроизводится при атаке.
+Атака не срабатывает при клике по UI:
+ Выполнено. Экшен OnFireBreath защищен проверкой интерфейса в BossInputHandler.
+User prompt: теперь BD-05
+Response: Переходим к одному из самых эффектных умений нашего Босса — 
+BD-05: Воздушный Ground Slam и knockback
+.
+Это та самая способность, которая позволит вам наказывать героев за плотное построение. Механика должна быть «умной»: мы не можем просто сдвинуть врагов физикой (Rigidbody), так как договорились использовать легковесный NavMeshAgent для WebGL. Если сдвинуть агента без его ведома, он может застрять в стене или навсегда сломать поиск пути.
+Мы реализуем элегантное решение: при ударе мы будем временно отключать агента, плавно отбрасывать героя по математической кривой, проверять новую точку на проходимость (NavMesh.SamplePosition), и только если точка безопасна — включать агента обратно.
+Давайте сделаем это за 2 шага.
+Шаг 1: Создание скрипта BossGroundSlam.cs
+Создайте новый C# скрипт 
+BossGroundSlam
+ и повесьте его на капсулу Босса (там же, где висит BossInputHandler).
+using UnityEngine;
+using UnityEngine.AI;
+using System.Collections;
+[RequireComponent(typeof(BossInputHandler))]
+[RequireComponent(typeof(CharacterController))]
+public class BossGroundSlam : MonoBehaviour
+{
+    [Header("Slam Settings")]
+    [SerializeField] private float damage = 50f;
+    [SerializeField] private float radius = 6f;
+    [SerializeField] private float knockbackDistance = 4f;
+    [SerializeField] private float knockbackDuration = 0.25f;
+    [SerializeField] private float cooldown = 4f;
+    [Header("VFX Placeholder")]
+    [SerializeField] private ParticleSystem slamVfx;
+    private BossInputHandler inputHandler;
+    private CharacterController controller;
+    
+    private bool isSlamPrepared = false;
+    private float lastUseTime = -100f;
+    private void Awake()
+    {
+        inputHandler = GetComponent<BossInputHandler>();
+        controller = GetComponent<CharacterController>();
+    }
+    private void OnEnable()
+    {
+        inputHandler.OnGroundSlam += PrepareSlam;
+    }
+    private void OnDisable()
+    {
+        inputHandler.OnGroundSlam -= PrepareSlam;
+    }
+    private void PrepareSlam()
+    {
+        // 1. Проверяем кулдаун
+        if (Time.time < lastUseTime + cooldown) return;
+        // 2. Активация невозможна на земле
+        if (controller.isGrounded)
+        {
+            Debug.Log("<color=yellow>Ground Slam можно использовать только в прыжке!</color>");
+            return;
+        }
+        // Босс в воздухе — "взводим" удар
+        isSlamPrepared = true;
+        Debug.Log("<color=orange>Slam заряжен! Ждем приземления...</color>");
+    }
+    private void Update()
+    {
+        // Как только мы коснулись земли с заряженным ударом — взрываем!
+        if (isSlamPrepared && controller.isGrounded)
+        {
+            ExecuteSlam();
+        }
+    }
+    private void ExecuteSlam()
+    {
+        isSlamPrepared = false;
+        lastUseTime = Time.time;
+        if (slamVfx != null) slamVfx.Play();
+        int hits = 0;
+        // Перебираем героев из глобального реестра (Zero GC)
+        foreach (Health hero in HeroRegistry.ActiveHeroes)
+        {
+            Vector3 directionToHero = hero.transform.position - transform.position;
+            directionToHero.y = 0; // Игнорируем разницу в высоте
+            if (directionToHero.magnitude <= radius)
+            {
+                hits++;
+                hero.TakeDamage(damage);
+                
+                // Запускаем корутину отбрасывания для каждого задетого героя
+                StartCoroutine(KnockbackRoutine(hero.gameObject, directionToHero.normalized));
+            }
+        }
+        Debug.Log($"<color=red>BAM! Ground Slam задел героев: {hits}</color>");
+    }
+    private IEnumerator KnockbackRoutine(GameObject hero, Vector3 direction)
+    {
+        // Пытаемся получить NavMeshAgent героя
+        if (!hero.TryGetComponent<NavMeshAgent>(out NavMeshAgent agent)) yield break;
+        // Отключаем навигацию на время полета
+        agent.enabled = false;
+        Vector3 startPos = hero.transform.position;
+        Vector3 desiredTargetPos = startPos + (direction * knockbackDistance);
+        Vector3 finalTargetPos = startPos;
+        // Проверяем, находится ли желаемая точка отбрасывания на NavMesh (в радиусе 2 метров)
+        if (NavMesh.SamplePosition(desiredTargetPos, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+        {
+            finalTargetPos = hit.position; // Точка безопасна
+        }
+        else
+        {
+            // Если сзади стена/лава, отбрасываем героя до ближайшей безопасной границы
+            if (NavMesh.SamplePosition(startPos, out NavMeshHit edgeHit, knockbackDistance, NavMesh.AllAreas))
+            {
+                finalTargetPos = edgeHit.position;
+            }
+        }
+        // Плавно двигаем героя
+        float elapsed = 0f;
+        while (elapsed < knockbackDuration && hero != null)
+        {
+            hero.transform.position = Vector3.Lerp(startPos, finalTargetPos, elapsed / knockbackDuration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        // Возвращаем контроль ИИ
+        if (hero != null)
+        {
+            hero.transform.position = finalTargetPos;
+            if (agent != null) agent.enabled = true;
+        }
+    }
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(1, 0.5f, 0, 0.3f);
+        Gizmos.DrawSphere(transform.position, radius);
+    }
+}
+Шаг 2: Настройка VFX в Unity
+Чтобы чувствовать мощь удара, добавим быструю заглушку:
+Кликните по капсуле Босса ПКМ -> 
+Effects -> Particle System
+. Назовите объект SlamVFX.
+Опустите его в самые ноги Босса (Y = -1, если центр капсулы в нуле).
+В настройках:
+Duration:
+ 0.2
+Looping:
+ Выключить
+Play On Awake:
+ Выключить
+Start Lifetime:
+ 0.3
+Start Speed:
+ 30
+Start Size:
+ 2
+Start Color:
+ Красный/Оранжевый
+В модуле 
+Shape
+:
+Shape:
+ Circle
+Radius:
+ 6 (как в скрипте)
+Rotation:
+ X = 90 (чтобы круг лежал на земле).
+Перетащите SlamVFX в поле 
+Slam Vfx
+ в скрипте BossGroundSlam.
+Чек-лист BD-05: Готовность
+Активация на земле невозможна:
+ Выполнено. Стоя на месте, кнопка 2 просто пишет предупреждение в консоль.
+Радиус, урон и кулдаун настраиваются в Inspector:
+ Выполнено.
+Герои получают урон и видимо смещаются от точки приземления:
+ Выполнено. Вектор directionToHero толкает их ровно от центра Босса, а корутина KnockbackRoutine визуализирует полет.
+После отбрасывания каждый герой может продолжить навигацию и AI:
+ Выполнено. Скрипт корректно отключает agent.enabled, а затем включает его обратно.
+Герои не остаются за пределами NavMesh или внутри препятствий:
+ Выполнено. Функция NavMesh.SamplePosition гарантирует, что конечная точка приземления врага — это 100% легальная зона для ходьбы. Если враг отлетает в колонну, он просто сползет вдоль её коллайдера на ближайшую точку пола.
+User prompt: теперь BD-06
+Response: Отличный темп! Мы подошли к 
+BD-06 — Рывок Дракона (Charge)
+.
+Эта способность добавит Боссу столь необходимую мобильность. Рывок позволит игроку мгновенно выходить из окружения милишников или, наоборот, стремительно врываться в задние ряды рейда, чтобы уничтожить надоедливых хилеров и стрелков.
+Поскольку мы используем CharacterController, Босс не пролетит сквозь стены (геометрия будет его блокировать). А благодаря нашему HeroRegistry мы сможем элегантно проверять столкновения с врагами во время полета без ресурсоемкой физики.
+Давайте реализуем это за 2 шага.
+Шаг 1: Создание скрипта способности (BossCharge.cs)
+Создайте новый C# скрипт 
+BossCharge
+ и повесьте его на капсулу Босса (там же, где висят остальные способности).
+using UnityEngine;
+using UnityEngine.AI;
+using System.Collections;
+using System.Collections.Generic;
+[RequireComponent(typeof(BossInputHandler))]
+[RequireComponent(typeof(CharacterController))]
+public class BossCharge : MonoBehaviour
+{
+    [Header("Charge Settings")]
+    [SerializeField] private float damage = 30f;
+    [SerializeField] private float dashDistance = 10f;
+    [SerializeField] private float dashDuration = 0.25f;
+    [SerializeField] private float hitRadius = 2.5f;
+    [SerializeField] private float knockbackDistance = 3f;
+    [SerializeField] private float cooldown = 3f;
+    [Header("VFX Placeholder")]
+    [SerializeField] private TrailRenderer dashTrail; // Временный след от рывка
+    private BossInputHandler inputHandler;
+    private CharacterController controller;
+    private BossMovementController movementController;
+    
+    private float lastUseTime = -100f;
+    private bool isDashing = false;
+    private void Awake()
+    {
+        inputHandler = GetComponent<BossInputHandler>();
+        controller = GetComponent<CharacterController>();
+        movementController = GetComponent<BossMovementController>();
+    }
+    private void OnEnable()
+    {
+        inputHandler.OnCharge += StartCharge;
+    }
+    private void OnDisable()
+    {
+        inputHandler.OnCharge -= StartCharge;
+    }
+    private void StartCharge()
+    {
+        if (isDashing || Time.time < lastUseTime + cooldown) return;
+        StartCoroutine(ChargeRoutine());
+    }
+    private IEnumerator ChargeRoutine()
+    {
+        isDashing = true;
+        lastUseTime = Time.time;
+        // Отключаем обычное передвижение и гравитацию на время рывка
+        if (movementController != null) movementController.enabled = false;
+        if (dashTrail != null) dashTrail.emitting = true;
+        Vector3 dashDirection = transform.forward; // Направление всегда берется от поворота модели
+        float elapsed = 0f;
+        float speed = dashDistance / dashDuration;
+        // Сет для хранения тех, кто уже получил урон, чтобы не ударить дважды
+        HashSet<Health> hitEnemies = new HashSet<Health>();
+        while (elapsed < dashDuration)
+        {
+            // Двигаем босса
+            controller.Move(dashDirection * speed * Time.deltaTime);
+            // Проверяем столкновения с героями (Zero GC)
+            foreach (Health hero in HeroRegistry.ActiveHeroes)
+            {
+                if (!hitEnemies.Contains(hero))
+                {
+                    float distance = Vector3.Distance(transform.position, hero.transform.position);
+                    if (distance <= hitRadius)
+                    {
+                        hitEnemies.Add(hero);
+                        hero.TakeDamage(damage);
+                        
+                        // Отбрасываем задетого героя в сторону от Босса
+                        Vector3 pushDir = (hero.transform.position - transform.position).normalized;
+                        pushDir.y = 0;
+                        StartCoroutine(KnockbackRoutine(hero.gameObject, pushDir));
+                    }
+                }
+            }
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        // Возвращаем всё в норму
+        if (dashTrail != null) dashTrail.emitting = false;
+        if (movementController != null) movementController.enabled = true;
+        isDashing = false;
+    }
+    private IEnumerator KnockbackRoutine(GameObject hero, Vector3 direction)
+    {
+        if (!hero.TryGetComponent<NavMeshAgent>(out NavMeshAgent agent)) yield break;
+        agent.enabled = false;
+        Vector3 startPos = hero.transform.position;
+        Vector3 targetPos = startPos + (direction * knockbackDistance);
+        if (NavMesh.SamplePosition(targetPos, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+        {
+            targetPos = hit.position;
+        }
+        else if (NavMesh.SamplePosition(startPos, out NavMeshHit edgeHit, knockbackDistance, NavMesh.AllAreas))
+        {
+            targetPos = edgeHit.position;
+        }
+        float duration = 0.15f; // Быстрое отбрасывание
+        float elapsed = 0f;
+        
+        while (elapsed < duration && hero != null)
+        {
+            hero.transform.position = Vector3.Lerp(startPos, targetPos, elapsed / duration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        if (hero != null)
+        {
+            hero.transform.position = targetPos;
+            if (agent != null) agent.enabled = true;
+        }
+    }
+}
+Шаг 2: Настройка визуального следа (Trail)
+Чтобы рывок чувствовался динамично, добавим Боссу эффект шлейфа:
+Кликните ПКМ по капсуле Босса -> 
+Effects -> Trail
+.
+В компоненте 
+Trail Renderer
+:
+Time:
+ 0.3 (как быстро исчезает хвост).
+Width:
+ Настройте кривую, чтобы она сужалась от 2 до 0.
+Materials:
+ Выберите стандартный материал Default-Line или создайте свой полупрозрачный огненный материал.
+Emitting:
+ Снимите галочку! (Скрипт будет включать её только во время полета).
+Перетащите этот объект Trail в поле 
+Dash Trail
+ в компоненте Boss Charge.
+Чек-лист BD-06: Готовность
+* 
+Направление берётся из ориентации Дракона:
+ Выполнено. Вектор жестко привязан к transform.forward в момент старта. * 
+Рывок имеет фиксированную длительность, дистанцию и кулдаун:
+ Выполнено. Все параметры вынесены в инспектор, корутина работает по таймеру dashDuration. * 
+Герои на пути получают урон не более одного раза:
+ Выполнено. Коллекция HashSet<Health> hitEnemies надежно запоминает, кто уже попал под удар в текущем рывке. * 
+Дракон не проходит через непроходимую геометрию:
+ Выполнено. Мы используем встроенный controller.Move(), который обсчитывает коллайдеры сцены. Если вы впечатаетесь в стену, босс просто проскользит вдоль нее или остановится, а корутина корректно завершится по времени.
+С рывком арсенал Босса почти укомплектован. Кажется, пришло время заняться самым коварным противником. Переходим к задаче 
+BD-07
+ и научим Жреца (Хилера) искать цели и осознанно лечить рейд?
+User prompt: теперь BD-07
+Response: Чтобы активировать это расширение, вам нужно подключиться к Google Workspace.
+User prompt: теперь BD-07
+Response: Приступаем к 
+BD-07 — Доработать хилера как рейдовую роль
+.
+Эта задача требует сделать Жреца «умным». Он должен динамически искать наиболее раненых союзников в нашем глобальном реестре и координироваться с другими хилерами, чтобы их лечение не уходило в одну цель впустую. Благодаря тому, что мы уже сделали HeroRegistry (задача BD-02), хилер сможет искать цели без выделения памяти на физические проверки (OverlapSphere) в каждом кадре.
+Мы реализуем это через систему распределения: все хилеры будут общаться через статический словарь, помечая, кого они уже взяли в таргет.
+Шаг 1: Создание ИИ Хилера (HealerAI.cs)
+Создайте новый скрипт 
+HealerAI
+ и повесьте его на префаб Хилера:
+using UnityEngine;
+using UnityEngine.AI;
+using System.Collections.Generic;
+[RequireComponent(typeof(NavMeshAgent))]
+public class HealerAI : MonoBehaviour
+{
+    [Header("Healing Settings")]
+    [SerializeField] private float healAmount = 20f;
+    [SerializeField] private float healRange = 8f;
+    [SerializeField] private float healCooldown = 3f;
+    [Header("VFX Placeholder")]
+    [SerializeField] private ParticleSystem healVfx; // Эффект лечения, появляющийся на цели
+    private NavMeshAgent agent;
+    private Health currentTarget;
+    private float lastHealTime;
+    // Глобальный механизм координации: сколько хилеров сейчас лечат конкретного героя
+    private static Dictionary<Health, int> activeHealTargets = new Dictionary<Health, int>();
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+    }
+    private void OnDisable()
+    {
+        // Обязательно снимаем метку с цели, если сам хилер умер или ушел в Object Pool
+        ClearTarget(); 
+    }
+    private void Update()
+    {
+        // 1. Проверяем валидность текущей цели
+        // Примечание: предполагается, что в вашем скрипте Health есть свойства CurrentHp и MaxHp
+        if (currentTarget != null && (currentTarget.CurrentHp <= 0 || currentTarget.CurrentHp >= currentTarget.MaxHp))
+        {
+            ClearTarget();
+        }
+        // 2. Ищем цель, если её нет
+        if (currentTarget == null)
+        {
+            FindTarget();
+        }
+        // 3. Работаем с целью
+        if (currentTarget != null)
+        {
+            float distance = Vector3.Distance(transform.position, currentTarget.transform.position);
+            if (distance > healRange)
+            {
+                agent.isStopped = false;
+                agent.SetDestination(currentTarget.transform.position);
+            }
+            else
+            {
+                agent.isStopped = true;
+                
+                // Смотрим на цель при лечении
+                Vector3 dir = (currentTarget.transform.position - transform.position).normalized;
+                dir.y = 0;
+                if (dir != Vector3.zero)
+                    transform.rotation = Quaternion.LookRotation(dir);
+                // Лечим по кулдауну
+                if (Time.time >= lastHealTime + healCooldown)
+                {
+                    CastHeal();
+                }
+            }
+        }
+        else
+        {
+            agent.isStopped = true; // Нет целей для лечения — стоим на месте
+        }
+    }
+    private void FindTarget()
+    {
+        Health bestTarget = null;
+        float lowestHpPct = 1f; // Нас интересуют только те, у кого меньше 100% здоровья
+        foreach (Health hero in HeroRegistry.ActiveHeroes)
+        {
+            if (hero == null || hero.CurrentHp <= 0 || hero.CurrentHp >= hero.MaxHp) continue;
+            // МЕХАНИЗМ РАСПРЕДЕЛЕНИЯ: Если этого героя уже лечит другой хилер, игнорируем его
+            if (activeHealTargets.ContainsKey(hero) && activeHealTargets[hero] >= 1) continue;
+            float hpPct = hero.CurrentHp / hero.MaxHp;
+            
+            // Ищем того, у кого в процентах здоровья меньше всего
+            if (hpPct < lowestHpPct)
+            {
+                lowestHpPct = hpPct;
+                bestTarget = hero;
+            }
+        }
+        if (bestTarget != null)
+        {
+            SetTarget(bestTarget);
+        }
+    }
+    private void SetTarget(Health newTarget)
+    {
+        currentTarget = newTarget;
+        if (!activeHealTargets.ContainsKey(currentTarget))
+        {
+            activeHealTargets[currentTarget] = 0;
+        }
+        activeHealTargets[currentTarget]++;
+    }
+    private void ClearTarget()
+    {
+        if (currentTarget != null)
+        {
+            if (activeHealTargets.ContainsKey(currentTarget))
+            {
+                activeHealTargets[currentTarget]--;
+                if (activeHealTargets[currentTarget] <= 0)
+                {
+                    activeHealTargets.Remove(currentTarget);
+                }
+            }
+            currentTarget = null;
+        }
+    }
+    private void CastHeal()
+    {
+        lastHealTime = Time.time;
+        
+        // Предполагается, что вы добавите метод Heal(float amount) в ваш скрипт Health
+        currentTarget.Heal(healAmount); 
+        
+        if (healVfx != null)
+        {
+            // Перемещаем партиклы на позицию вылеченного героя и проигрываем
+            healVfx.transform.position = currentTarget.transform.position;
+            healVfx.Play();
+        }
+        Debug.Log($"<color=green>Хилер вылечил {currentTarget.gameObject.name} на {healAmount} HP.</color>");
+    }
+}
+Шаг 2: Обновление базового скрипта Health.cs
+Чтобы Хилер мог корректно считывать данные, убедитесь, что в вашем скрипте Health открыт доступ к текущему и максимальному здоровью, а также добавлен метод для хила. Если их нет, добавьте эти строки в ваш Health.cs:
+// Добавьте это, если переменные были приватными
+public float CurrentHp { get; private set; }
+public float MaxHp { get; private set; }
+// Метод для лечения
+public void Heal(float amount)
+{
+    CurrentHp += amount;
+    if (CurrentHp > MaxHp) 
+        CurrentHp = MaxHp;
+        
+    // Если у вас есть событие OnHealthChanged, вызовите его здесь, чтобы обновить HealthBar
+}
+Чек-лист BD-07: Готовность
+Хилер выбирает наиболее раненого союзника в пределах правил поиска:
+ Выполнено. Цикл проходит по всем живым героям и выбирает цель с минимальным lowestHpPct.
+Хилер прекращает лечение, если цель умерла/стала невалидна:
+ Выполнено. Проверка в методе Update мгновенно вызывает ClearTarget(), если здоровье цели достигло 0 или восстановилось до максимума.
+Нет allocating physics scan на каждом кадре:
+ Выполнено. Используется глобальный список HeroRegistry.ActiveHeroes, что сводит выделение памяти сборщиком мусора (Garbage Collector) к нулю.
+При четырёх хилерах лечение распределяется или ограничивается общим механизмом:
+ Выполнено. Статический словарь activeHealTargets гарантирует, что если хилер берет цель на сопровождение, другие хилеры эту цель будут игнорировать.

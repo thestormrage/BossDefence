@@ -37,6 +37,8 @@ public class FinalRaidPreviewUI : MonoBehaviour
         // Скрываем панель превью
         previewPanel.SetActive(false);
 
+        Time.timeScale = 1f;
+
         // Возвращаем управление в WaveManager для открытия экрана выбора 3-й карты
         waveManager.OpenCardSelection();
     }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class GameOverManager : MonoBehaviour
 {
@@ -12,41 +11,57 @@ public class GameOverManager : MonoBehaviour
 
     private void Start()
     {
-        // Убеждаемся, что панели выключены на старте
         victoryPanel.SetActive(false);
         defeatPanel.SetActive(false);
 
-        // Подписываемся на смерть Дракона
+        // Смерть Босса — это событие геймплея, а не UI.
+        // Мы не показываем панель напрямую, а сообщаем об этом в RunStateManager.
         if (playerHealth != null)
         {
-            playerHealth.OnDeath += ShowDefeat;
+            playerHealth.OnDeath += HandleBossDeath;
         }
+    }
+
+    private void OnEnable()
+    {
+        if (RunStateManager.Instance != null)
+            RunStateManager.Instance.OnStateChanged += HandleStateChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (RunStateManager.Instance != null)
+            RunStateManager.Instance.OnStateChanged -= HandleStateChanged;
     }
 
     private void OnDestroy()
     {
         if (playerHealth != null)
         {
-            playerHealth.OnDeath -= ShowDefeat;
+            playerHealth.OnDeath -= HandleBossDeath;
         }
     }
 
-    public void ShowVictory()
+    private void HandleBossDeath()
     {
-        Time.timeScale = 0f; // Ставим игру на паузу
-        victoryPanel.SetActive(true);
+        RunStateManager.Instance.ChangeState(RunState.Defeat);
     }
 
-    private void ShowDefeat()
+    private void HandleStateChanged(RunState oldState, RunState newState)
     {
-        Time.timeScale = 0f; // Ставим игру на паузу
-        defeatPanel.SetActive(true);
+        bool isVictory = (newState == RunState.Victory);
+        bool isDefeat = (newState == RunState.Defeat);
+
+        victoryPanel.SetActive(isVictory);
+        defeatPanel.SetActive(isDefeat);
+
+        Time.timeScale = (isVictory || isDefeat) ? 0f : 1f;
     }
 
-    // Этот метод нужно назначить в событие OnClick кнопок "Новая попытка"
-    public void RestartGame()
+    // Назначь на кнопку "Новая попытка" / "В Логово" на ОБЕИХ панелях
+    public void OnReturnToLairClicked()
     {
-        Time.timeScale = 1f; // Обязательно возвращаем время в норму
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        Time.timeScale = 1f;
+        RunStateManager.Instance.ReturnToLair();
     }
 }

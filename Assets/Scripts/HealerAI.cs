@@ -39,12 +39,31 @@ public class HealerAI : MonoBehaviour, IPoolable
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        Health health = GetComponent<Health>();
+        if (health != null) health.OnDeath += HandleDeath;
+    }
+
+    private void HandleDeath()
+    {
+        if (RunModifierManager.Instance != null && RunModifierManager.Instance.IsThreatActive(ThreatType.VengefulHealers))
+        {
+            GameObject zone = new GameObject("VengefulHealingZone");
+            zone.transform.position = transform.position;
+            zone.AddComponent<HealingZone>();
+            Debug.Log("<color=green>Хилер оставил Мстительную зону лечения!</color>");
+        }
     }
 
     private void OnDisable()
     {
         // Обязательно снимаем метку с цели, если сам хилер умер или ушел в Object Pool
         ClearTarget();
+    }
+
+    private void OnDestroy()
+    {
+        Health health = GetComponent<Health>();
+        if (health != null) health.OnDeath -= HandleDeath;
     }
 
     private void Update()

@@ -15,7 +15,13 @@ public class Health : MonoBehaviour, IPoolable
 
     private void Start()
     {
+        if (gameObject.CompareTag("Player") && RunModifierManager.Instance != null && RunModifierManager.Instance.IsBonusActive(BonusType.BonusMaxHealth))
+        {
+            maxHealth *= 1.3f; // +30% HP
+            Debug.Log($"<color=cyan>Бонус: Максимальное здоровье увеличено до {maxHealth}!</color>");
+        }
         currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(GetCurrentHealthPercent());
     }
 
     // Возвращает текущее ХП в процентах от 0 до 1
@@ -32,7 +38,7 @@ public class Health : MonoBehaviour, IPoolable
 
     public void OnDespawn()
     {
-        // Очистка при возврате в пул
+        OnDeath = null;
     }
 
     public void TakeDamage(float amount)
