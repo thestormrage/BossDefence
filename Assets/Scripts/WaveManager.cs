@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -72,6 +73,11 @@ public class WaveManager : MonoBehaviour
 
     private void HandleStateChanged(RunState oldState, RunState newState)
     {
+        if (newState == RunState.Lair)
+        {
+            ResetRunProgress();
+        }
+
         if (newState == RunState.RaidActive &&
         (oldState == RunState.Lair ||
          oldState == RunState.RewardSelection ||
@@ -95,6 +101,30 @@ public class WaveManager : MonoBehaviour
             {
                 OpenCardSelection();
             }
+        }
+    }
+
+    private void ResetRunProgress()
+    {
+        currentRaidIndex = 0;
+        aliveEnemiesCount = 0;
+        isRaidActive = false;
+
+        // Если игрок умер, не добив рейд, на арене могли остаться живые герои —
+        // возвращаем их в пул, чтобы не начинать новый забег с чужими мобами на сцене
+        ClearRemainingEnemies();
+
+        HealBossToFull();
+    }
+
+    private void ClearRemainingEnemies()
+    {
+        // Копия списка, потому что Despawn изменяет HeroRegistry.ActiveHeroes во время перебора
+        var leftovers = new List<Health>(HeroRegistry.ActiveHeroes);
+        foreach (Health hero in leftovers)
+        {
+            if (hero != null)
+                PoolManager.Instance.Despawn(hero.gameObject);
         }
     }
 
