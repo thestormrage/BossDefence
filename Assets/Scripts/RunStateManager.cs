@@ -41,7 +41,7 @@ public class RunStateManager : MonoBehaviour
     public void StartNewRun()
     {
         if (CurrentState != RunState.Lair) return;
-        ChangeState(RunState.RaidActive);
+        ChangeState(RunState.ThreatSelection);
     }
 
     // Вызывается после подтверждения выбора карты

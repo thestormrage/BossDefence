@@ -60,7 +60,8 @@ public class LairUI : MonoBehaviour
     {
         if (RunStateManager.Instance != null)
         {
-            RunStateManager.Instance.StartNewRun();
+            //RunStateManager.Instance.StartNewRun();
+            RunStateManager.Instance.ChangeState(RunState.ThreatSelection);
             lairCanvas.SetActive(false);
         }
     }

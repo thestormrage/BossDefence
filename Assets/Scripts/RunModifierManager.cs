@@ -16,12 +16,6 @@ public class RunModifierManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
-
-            // Load saved modifiers if any
-            if (PlayerPrefs.HasKey("CurrentThreat"))
-                currentThreatType = (ThreatType)PlayerPrefs.GetInt("CurrentThreat");
-            if (PlayerPrefs.HasKey("CurrentBonus"))
-                currentBonusType = (BonusType)PlayerPrefs.GetInt("CurrentBonus");
         }
         else
         {
@@ -38,14 +32,12 @@ public class RunModifierManager : MonoBehaviour
         }
     }
 
-    // Вспомогательные методы для быстрого доступа
-    public bool IsThreatActive(ThreatType type)
+    public void ResetModifiers()
     {
-        return currentThreatType == type;
+        currentThreatType = ThreatType.None;
+        currentBonusType = BonusType.None;
     }
 
-    public bool IsBonusActive(BonusType type)
-    {
-        return currentBonusType == type;
-    }
+    public bool IsThreatActive(ThreatType type) => currentThreatType == type;
+    public bool IsBonusActive(BonusType type) => currentBonusType == type;
 }

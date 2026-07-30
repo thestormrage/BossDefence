@@ -1,107 +1,92 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 
 public class ThreatMapUI : MonoBehaviour
 {
     public static ThreatMapUI Instance { get; private set; }
 
-    private List<ThreatData> generatedOptions = new List<ThreatData>();
-    private bool isVisible = false;
+    [Header("Panel Root")]
+    [SerializeField] private GameObject panelRoot;
+
+    [Header("Dynamic Layout")]
+    [SerializeField] private Transform optionsContainer; // объект с Layout Group
+    [SerializeField] private ThreatOptionSlotUI slotPrefab;
+
+    [Header("Threat Pool")]
+    [SerializeField] private List<ThreatData> availableThreats; // все возможные угрозы
+    [SerializeField] private int optionsToShow = 2;
+
+    private readonly List<GameObject> spawnedSlots = new List<GameObject>();
 
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        else { Destroy(gameObject); return; }
+
+        if (panelRoot != null) panelRoot.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        if (RunStateManager.Instance != null)
+            RunStateManager.Instance.OnStateChanged += HandleStateChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (RunStateManager.Instance != null)
+            RunStateManager.Instance.OnStateChanged -= HandleStateChanged;
+    }
+
+    private void HandleStateChanged(RunState oldState, RunState newState)
+    {
+        if (newState == RunState.ThreatSelection) ShowThreatMap();
+        else if (panelRoot != null) panelRoot.SetActive(false);
     }
 
     public void ShowThreatMap()
     {
-        isVisible = true;
-        Time.timeScale = 0f; // Пауза
-        GenerateOptions();
+        ClearSlots();
+
+        foreach (ThreatData option in PickRandomOptions(optionsToShow))
+        {
+            ThreatOptionSlotUI slot = Instantiate(slotPrefab, optionsContainer);
+            slot.Setup(option, SelectThreat);
+            spawnedSlots.Add(slot.gameObject);
+        }
+
+        if (panelRoot != null) panelRoot.SetActive(true);
     }
 
-    private void GenerateOptions()
+    private List<ThreatData> PickRandomOptions(int count)
     {
-        generatedOptions.Clear();
+        List<ThreatData> pool = new List<ThreatData>(availableThreats);
+        List<ThreatData> result = new List<ThreatData>();
 
-        // Опция 1: Взрывные танки + Доп. Карта
-        ThreatData option1 = ScriptableObject.CreateInstance<ThreatData>();
-        option1.threatName = "Осада Гномов";
-        option1.threatDescription = "Танки взрываются при смерти.";
-        option1.threatType = ThreatType.ExplosiveTanks;
-        option1.bonusName = "Древнее Знание";
-        option1.bonusDescription = "+1 Случайная Карта на старте";
-        option1.bonusType = BonusType.ExtraStartCard;
-        generatedOptions.Add(option1);
+        count = Mathf.Min(count, pool.Count);
+        for (int i = 0; i < count; i++)
+        {
+            int index = Random.Range(0, pool.Count);
+            result.Add(pool[index]);
+            pool.RemoveAt(index);
+        }
+        return result;
+    }
 
-        // Опция 2: Мстительные хилеры + Бонус ХП
-        ThreatData option2 = ScriptableObject.CreateInstance<ThreatData>();
-        option2.threatName = "Эльфийская Месть";
-        option2.threatDescription = "Хилеры оставляют лужи исцеления.";
-        option2.threatType = ThreatType.VengefulHealers;
-        option2.bonusName = "Толстая Чешуя";
-        option2.bonusDescription = "+30% Максимального Здоровья";
-        option2.bonusType = BonusType.BonusMaxHealth;
-        generatedOptions.Add(option2);
+    private void ClearSlots()
+    {
+        foreach (GameObject slot in spawnedSlots)
+            Destroy(slot);
+        spawnedSlots.Clear();
     }
 
     public void SelectThreat(ThreatData threat)
     {
-        // Ensure the manager exists
-        if (RunModifierManager.Instance == null)
-        {
-            GameObject managerObj = new GameObject("RunModifierManager");
-            managerObj.AddComponent<RunModifierManager>();
-        }
+        if (RunModifierManager.Instance != null)
+            RunModifierManager.Instance.SetThreat(threat);
 
-        // Store selected threat in the manager
-        RunModifierManager.Instance.SetThreat(threat);
+        if (panelRoot != null) panelRoot.SetActive(false);
 
-        // Persist selection across scene reloads
-        PlayerPrefs.SetInt("CurrentThreat", (int)threat.threatType);
-        PlayerPrefs.SetInt("CurrentBonus", (int)threat.bonusType);
-        PlayerPrefs.Save();
-
-        isVisible = false;
-        Time.timeScale = 1f;
-
-        // Reload the current scene to start the next run with the new modifiers
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private void OnGUI()
-    {
-        if (!isVisible) return;
-
-        // Временный UI для выбора угрозы (OnGUI позволяет обойтись без настройки Canvas в редакторе)
-        int width = 300;
-        int height = 180;
-        int startX = (Screen.width - (width * generatedOptions.Count + 20 * (generatedOptions.Count - 1))) / 2;
-        int startY = Screen.height / 2 - height / 2;
-
-        GUIStyle titleStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 24 };
-        GUI.Label(new Rect(0, startY - 60, Screen.width, 50), "ВЫБЕРИТЕ СЛЕДУЮЩУЮ УГРОЗУ", titleStyle);
-
-        for (int i = 0; i < generatedOptions.Count; i++)
-        {
-            ThreatData option = generatedOptions[i];
-            Rect rect = new Rect(startX + i * (width + 20), startY, width, height);
-            
-            GUILayout.BeginArea(rect, GUI.skin.box);
-            GUILayout.Label($"<b>{option.threatName}</b>", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, richText = true, fontSize = 16 });
-            GUILayout.Space(10);
-            GUILayout.Label($"<color=red>Угроза:</color> {option.threatDescription}", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true });
-            GUILayout.Space(10);
-            GUILayout.Label($"<color=green>Награда:</color> {option.bonusDescription}", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true });
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Выбрать эту угрозу", GUILayout.Height(40)))
-            {
-                SelectThreat(option);
-                return; // Выходим из OnGUI, чтобы избежать ошибки несовпадения Layout/Repaint
-            }
-            GUILayout.EndArea();
-        }
+        RunStateManager.Instance.ChangeState(RunState.RaidActive);
     }
 }

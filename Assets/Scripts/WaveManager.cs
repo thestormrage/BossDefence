@@ -80,6 +80,7 @@ public class WaveManager : MonoBehaviour
 
         if (newState == RunState.RaidActive &&
         (oldState == RunState.Lair ||
+         oldState == RunState.ThreatSelection ||
          oldState == RunState.RewardSelection ||
          oldState == RunState.FinalPrep))
         {
