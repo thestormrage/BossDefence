@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363556473dbabe84ca6c2aa4f6bc19c5, type: 3}
+  m_Name: Threat_VengefulHealers
+  m_EditorClassIdentifier: Assembly-CSharp::ThreatData
+  threatName: "\u0425\u0438\u043B\u043A\u0430"
+  threatDescription: "\u0412\u043E\u0439\u0434\u0437\u043E\u043D\u0430 \u0445\u0438\u043B\u043A\u0430"
+  threatType: 2
+  bonusName: "30% \u0445\u043F"
+  bonusDescription: "\u0434\u0430\u0435\u0442 30% \u0445\u043F"
+  bonusType: 2

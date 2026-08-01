@@ -34,18 +34,19 @@ public class WaveManager : MonoBehaviour
     private int aliveEnemiesCount = 0;
     private bool isRaidActive = false;
     private bool isSelectingCard = false;
+    private bool extraCardGranted = false;
 
     private void Start()
     {
-        Debug.Log("<color=cyan>WaveManager готов. Нажмите ПРОБЕЛ для запуска первого рейда.</color>");
+        //Debug.Log("<color=cyan>WaveManager готов. Нажмите ПРОБЕЛ для запуска первого рейда.</color>");
         
-        if (RunModifierManager.Instance != null && RunModifierManager.Instance.IsBonusActive(BonusType.ExtraStartCard))
-        {
-            Debug.Log("<color=cyan>Бонус: Дополнительная стартовая карта!</color>");
-            isSelectingCard = true;
-            // Небольшая задержка, чтобы UI успел проинициализироваться
-            Invoke(nameof(OpenCardSelection), 0.1f);
-        }
+        //if (RunModifierManager.Instance != null && RunModifierManager.Instance.IsBonusActive(BonusType.ExtraStartCard))
+        //{
+        //    Debug.Log("<color=cyan>Бонус: Дополнительная стартовая карта!</color>");
+        //    isSelectingCard = true;
+        //    // Небольшая задержка, чтобы UI успел проинициализироваться
+        //    Invoke(nameof(OpenCardSelection), 0.1f);
+        //}
     }
 
     private void Update()
@@ -84,6 +85,16 @@ public class WaveManager : MonoBehaviour
          oldState == RunState.RewardSelection ||
          oldState == RunState.FinalPrep))
         {
+            if (currentRaidIndex == 0 && !extraCardGranted &&
+            RunModifierManager.Instance != null &&
+            RunModifierManager.Instance.IsBonusActive(BonusType.ExtraStartCard))
+            {
+                extraCardGranted = true;
+                isSelectingCard = true;
+                OpenCardSelection();
+                return;
+            }
+
             if (currentRaidIndex < raids.Length)
             {
                 StartNextRaid();
@@ -110,12 +121,16 @@ public class WaveManager : MonoBehaviour
         currentRaidIndex = 0;
         aliveEnemiesCount = 0;
         isRaidActive = false;
+        extraCardGranted = false;
 
         // Если игрок умер, не добив рейд, на арене могли остаться живые герои —
         // возвращаем их в пул, чтобы не начинать новый забег с чужими мобами на сцене
         ClearRemainingEnemies();
 
         HealBossToFull();
+
+        if (RunModifierManager.Instance != null)
+            RunModifierManager.Instance.ResetModifiers();
     }
 
     private void ClearRemainingEnemies()
@@ -280,9 +295,19 @@ public class WaveManager : MonoBehaviour
     {
         CardSelectionManager.Instance.OnCardSelected -= OnCardChosen;
 
-        // Больше не спавним волну напрямую — просто сообщаем,
-        // что игра готова продолжить бой. Спавн запустится
-        // сам, через HandleStateChanged выше.
-        RunStateManager.Instance.ChangeState(RunState.RaidActive);
+        if (RunStateManager.Instance.CurrentState == RunState.RaidActive)
+        {
+            // Мы уже в RaidActive (это была бонусная карта перед 1-й волной) —
+            // ChangeState не сработает повторно, спавним волну напрямую
+            if (currentRaidIndex < raids.Length)
+            {
+                StartNextRaid();
+            }
+        }
+        else
+        {
+            // Обычный случай — карта после рейда 1/2, переход в RaidActive сработает как раньше
+            RunStateManager.Instance.ChangeState(RunState.RaidActive);
+        }
     }
 }
