@@ -94,4 +94,11 @@ public class Health : MonoBehaviour, IPoolable
         currentHealth = maxHealth;
         OnHealthChanged?.Invoke(GetCurrentHealthPercent());
     }
+
+    public void SetMaxHealth(float newMaxHealth, bool healToFull = false)
+    {
+        maxHealth = newMaxHealth;
+        currentHealth = healToFull ? maxHealth : Mathf.Min(currentHealth, maxHealth);
+        OnHealthChanged?.Invoke(GetCurrentHealthPercent());
+    }
 }

@@ -2343,12 +2343,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 651549966}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1036.3441, y: -0.00001, z: 976.87085}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 42.94356, y: -272.81247, z: 549.4898}
+  m_LocalScale: {x: 0.56249994, y: 0.56249994, z: 0.56249994}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 686965787}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &686965783
 GameObject:
@@ -2453,6 +2453,7 @@ RectTransform:
   - {fileID: 248838245}
   - {fileID: 1195663733}
   - {fileID: 1803403282}
+  - {fileID: 651549968}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3561,6 +3562,7 @@ GameObject:
   - component: {fileID: 1266956139}
   - component: {fileID: 1266956140}
   - component: {fileID: 1266956141}
+  - component: {fileID: 1266956142}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Player
@@ -3680,7 +3682,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946be5c45388a804f9129a18f8513f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 15000
+  maxHealth: 2000
   currentHealth: 0
 --- !u!114 &1266956136
 MonoBehaviour:
@@ -3788,6 +3790,18 @@ MonoBehaviour:
   knockbackDuration: 0.25
   cooldown: 6
   slamVfx: {fileID: 1604934766}
+--- !u!114 &1266956142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266956126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fea0c607f9ae6a845a444c72264e3f33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealthModifiers
 --- !u!1 &1428177772
 GameObject:
   m_ObjectHideFlags: 0
@@ -16154,4 +16168,3 @@ SceneRoots:
   - {fileID: 865842603}
   - {fileID: 167400568}
   - {fileID: 864997315}
-  - {fileID: 651549968}
