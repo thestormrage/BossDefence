@@ -106,6 +106,9 @@ public class WaveManager : MonoBehaviour
 
         if (RunModifierManager.Instance != null)
             RunModifierManager.Instance.ResetModifiers();
+
+        if (RunCardEffects.Instance != null)
+            RunCardEffects.Instance.ResetEffects();
     }
 
     private void ClearRemainingEnemies()

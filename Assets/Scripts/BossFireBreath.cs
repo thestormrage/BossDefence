@@ -50,6 +50,12 @@ public class BossFireBreath : MonoBehaviour
 
         int hitCount = 0;
 
+        float effectiveAngle = angle;
+        if (RunCardEffects.Instance != null)
+        {
+            effectiveAngle += RunCardEffects.Instance.breathAngleBonus;
+        }
+
         // Идем с конца в начало, чтобы безопасно удалять убитых врагов из списка
         for (int i = HeroRegistry.ActiveHeroes.Count - 1; i >= 0; i--)
         {
@@ -70,7 +76,7 @@ public class BossFireBreath : MonoBehaviour
                 float angleToHero = Vector3.Angle(transform.forward, directionToHero);
 
                 // Сравниваем вычисленный угол с нашей настройкой (которая уже равна половине конуса)
-                if (angleToHero <= angle)
+                if (angleToHero <= effectiveAngle)
                 {
                     if (hero.TryGetComponent<Health>(out Health enemyHealth))
                     {

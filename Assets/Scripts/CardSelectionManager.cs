@@ -61,8 +61,10 @@ public class CardSelectionManager : MonoBehaviour
 
     private void ApplyCardEffect(UpgradeCard card)
     {
-        // В будущем здесь будет обращение к скриптам способностей Дракона
-        Debug.Log($"Применена карта: {card.cardName}. Эффект: {card.effectType} +{card.effectValue}");
+        if (RunCardEffects.Instance != null)
+        {
+            RunCardEffects.Instance.ApplyCard(card);
+        }
     }
 
     private List<UpgradeCard> GetRandomCards(int count)

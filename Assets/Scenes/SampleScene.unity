@@ -119,6 +119,54 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &664328
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 664330}
+  - component: {fileID: 664329}
+  m_Layer: 0
+  m_Name: RunCardEffects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &664329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 664328}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e13f6f87ee85b3840bace12fec244ef2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunCardEffects
+  breathAngleBonus: 0
+  fireTrailEnabled: 0
+  reflectDamagePercent: 0
+  healOnKillAmount: 0
+--- !u!4 &664330
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 664328}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 817.6321, y: 496.73364, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &61330961
 GameObject:
   m_ObjectHideFlags: 0
@@ -3682,7 +3730,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 946be5c45388a804f9129a18f8513f11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 2000
+  maxHealth: 20000
   currentHealth: 0
 --- !u!114 &1266956136
 MonoBehaviour:
@@ -10007,31 +10055,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardSelectionManager
   allAvailableCards:
-  - {fileID: 11400000, guid: 64f862ec8daecb245b213ba03291dfa7, type: 2}
-  - {fileID: 11400000, guid: 29b24488e63ec1f4a81e13a3f477a3fd, type: 2}
-  - {fileID: 11400000, guid: e6cf40f38ac98064eb627b0ee4b07783, type: 2}
   - {fileID: 11400000, guid: cdce0733d4dd51143ba59c5b2801203f, type: 2}
-  - {fileID: 11400000, guid: 8a7d6f2065d8635419bf4de8f6685eed, type: 2}
-  - {fileID: 11400000, guid: 1dac244fcf9771841a15d97fb97ef5d6, type: 2}
-  - {fileID: 11400000, guid: 6289c394c8fecfe4c846961cb51b090f, type: 2}
-  - {fileID: 11400000, guid: ae24715e74062484d98e024e3ec2dfa0, type: 2}
-  - {fileID: 11400000, guid: 9a8a64a3c70ed7841bab8d10ebbc42fa, type: 2}
-  - {fileID: 11400000, guid: c00e35c661468654fa3042f709d0c25e, type: 2}
-  - {fileID: 11400000, guid: 5e86a97c3b8fe084eaabc3d11a9f694e, type: 2}
-  - {fileID: 11400000, guid: c7c854f2bf733ed4b925aa519d3a5026, type: 2}
   cardSelectionUI: {fileID: 1669906309}
   cardButtons:
   - {fileID: 1913733486}
-  - {fileID: 2021179338}
-  - {fileID: 1821172805}
   cardTitles:
   - {fileID: 2033458423}
-  - {fileID: 1645113541}
-  - {fileID: 981952837}
   cardDescriptions:
   - {fileID: 2033458423}
-  - {fileID: 1645113541}
-  - {fileID: 981952837}
 --- !u!114 &1699111735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16168,3 +16199,4 @@ SceneRoots:
   - {fileID: 865842603}
   - {fileID: 167400568}
   - {fileID: 864997315}
+  - {fileID: 664330}

@@ -12,6 +12,8 @@ public class Health : MonoBehaviour, IPoolable
 
     public event Action<float> OnHealthChanged;
     public event Action OnDeath;
+    public event Action<float> OnDamageTaken; // для ReflectDamage
+    public static event Action<GameObject> OnAnyDeath; // для HealOnKill
 
     private void Start()
     {
@@ -49,6 +51,7 @@ public class Health : MonoBehaviour, IPoolable
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
 
         OnHealthChanged?.Invoke(GetCurrentHealthPercent());
+        OnDamageTaken?.Invoke(amount);
 
         Debug.Log($"{gameObject.name} получил {amount} урона! Осталось: {currentHealth}");
 
@@ -74,6 +77,7 @@ public class Health : MonoBehaviour, IPoolable
     private void Die()
     {
         OnDeath?.Invoke();
+        OnAnyDeath?.Invoke(gameObject);
         Debug.Log($"{gameObject.name} умер!");
 
         if (!gameObject.CompareTag("Player"))
