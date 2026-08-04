@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [Serializable]
 public struct RaidComposition
@@ -35,31 +34,7 @@ public class WaveManager : MonoBehaviour
     private bool isRaidActive = false;
     private bool isSelectingCard = false;
     private bool extraCardGranted = false;
-
-    private void Start()
-    {
-        //Debug.Log("<color=cyan>WaveManager готов. Нажмите ПРОБЕЛ для запуска первого рейда.</color>");
-        
-        //if (RunModifierManager.Instance != null && RunModifierManager.Instance.IsBonusActive(BonusType.ExtraStartCard))
-        //{
-        //    Debug.Log("<color=cyan>Бонус: Дополнительная стартовая карта!</color>");
-        //    isSelectingCard = true;
-        //    // Небольшая задержка, чтобы UI успел проинициализироваться
-        //    Invoke(nameof(OpenCardSelection), 0.1f);
-        //}
-    }
-
-    private void Update()
-    {
-        //if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !isRaidActive && !isSelectingCard)
-        //{
-        //    if (currentRaidIndex < raids.Length)
-        //    {
-        //        StartNextRaid();
-        //    }
-        //}
-    }
-
+   
     private void OnEnable()
     {
         if (RunStateManager.Instance != null)
@@ -198,25 +173,6 @@ public class WaveManager : MonoBehaviour
         }
     }
 
-    //private void HandleRaidEnemyDeath()
-    //{
-    //    aliveEnemiesCount--;
-
-    //    if (isRaidActive && aliveEnemiesCount <= 0)
-    //    {
-    //        // Проверяем, был ли это последний (финальный) рейд
-    //        if (currentRaidIndex >= raids.Length)
-    //        {
-    //            // Ищем GameOverManager и вызываем экран победы
-    //            FindFirstObjectByType<GameOverManager>().ShowVictory();
-    //        }
-    //        else
-    //        {
-    //            EndCurrentRaid();
-    //        }
-    //    }
-    //}
-
     private void HandleRaidEnemyDeath()
     {
         aliveEnemiesCount--;
@@ -244,43 +200,7 @@ public class WaveManager : MonoBehaviour
         }
     }
 
-    private void EndCurrentRaid()
-    {
-        isRaidActive = false;
-        Debug.Log($"<color=yellow>Рейд {currentRaidIndex} зачищен!</color>");
-
-        // 1. Исцеление Босса (BD-09)
-        Health bossHealth = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>();
-        if (bossHealth != null)
-        {
-            bossHealth.HealToMax();
-            Debug.Log("<color=green>Дракон полностью исцелён!</color>");
-        }
-
-        // 2. Логика перехода
-        if (currentRaidIndex < raids.Length)
-        {
-            isSelectingCard = true; // Блокируем запуск пробелом
-
-            // Проверяем, финальный ли это рейд (BD-09)
-            if (currentRaidIndex == raids.Length - 1 && finalRaidPreviewUI != null)
-            {
-                // Перехватываем управление и отображаем панель превью финала
-                finalRaidPreviewUI.ShowPreview(raids[currentRaidIndex], this);
-            }
-            else
-            {
-                // Если рейд обычный (не финальный) — сразу открываем карты
-                OpenCardSelection();
-            }
-        }
-        else
-        {
-            // Пока оставляем заглушку, экран победы будет реализован в BD-10
-            Debug.Log("<color=green>Все 3 рейда зачищены!</color>");
-        }
-    }
-
+   
     // Вызывается из FinalRaidPreviewUI после того, как игрок нажал "Принять бой", или напрямую для обычных волн
     public void OpenCardSelection()
     {
