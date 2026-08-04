@@ -25,6 +25,10 @@ public class BossCharge : MonoBehaviour
     private float lastUseTime = -100f;
     private bool isDashing = false;
 
+    [Header("Fire Trail (Card Effect)")]
+    [SerializeField] private GameObject fireTrailZonePrefab;
+    private float lastTrailSpawnTime;
+
     private void Awake()
     {
         inputHandler = GetComponent<BossInputHandler>();
@@ -67,6 +71,15 @@ public class BossCharge : MonoBehaviour
 
         while (elapsed < dashDuration)
         {
+            if (RunCardEffects.Instance != null && RunCardEffects.Instance.fireTrailEnabled)
+            {
+                if (Time.time - lastTrailSpawnTime > 0.15f) // не спавним каждый кадр
+                {
+                    lastTrailSpawnTime = Time.time;
+                    if (fireTrailZonePrefab != null)
+                        Instantiate(fireTrailZonePrefab, transform.position, Quaternion.identity);
+                }
+            }
             // Двигаем босса
             controller.Move(dashDirection * speed * Time.deltaTime);
 
