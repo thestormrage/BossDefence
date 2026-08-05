@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d5dbfb86b4166042ab34962322491db, type: 3}
   m_Name: Card 4
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeCard
-  cardName: "\u0420\u044B\u0432\u043E\u043A 1"
-  description: "\u0420\u044B\u0432\u043E\u043A 1 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
-  family: 0
-  effectType: 0
-  effectValue: 0
+  cardName: "\u041E\u0433\u043D\u0435\u043D\u043D\u044B\u0439 \u0440\u044B\u0432\u043E\u043A"
+  description: "\u0414\u0440\u0430\u043A\u043E\u043D \u0432 \u044F\u0440\u043E\u0441\u0442\u0438
+    \u0440\u0432\u0435\u0442\u0441\u044F \u0432 \u0431\u043E\u0439 \u0441\u0436\u0438\u0433\u0430\u044F
+    \u0432\u0441\u0435\u0445 \u043D\u0430 \u0441\u0432\u043E\u0435\u043C \u043F\u0443\u0442\u0438"
+  family: 1
+  effectType: 1
+  effectValue: 50
