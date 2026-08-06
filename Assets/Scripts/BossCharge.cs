@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 [RequireComponent(typeof(BossInputHandler))]
 [RequireComponent(typeof(CharacterController))]
-public class BossCharge : MonoBehaviour
+public class BossCharge : MonoBehaviour, IAbilityCooldownUI
 {
     [Header("Charge Settings")]
     [SerializeField] private float damage = 30f;
@@ -28,6 +28,11 @@ public class BossCharge : MonoBehaviour
     [Header("Fire Trail (Card Effect)")]
     [SerializeField] private GameObject fireTrailZonePrefab;
     private float lastTrailSpawnTime;
+
+    public float CooldownProgress01 =>
+    cooldown <= 0f ? 1f : Mathf.Clamp01((Time.time - lastUseTime) / cooldown);
+
+    public bool IsReady => CooldownProgress01 >= 1f;
 
     private void Awake()
     {

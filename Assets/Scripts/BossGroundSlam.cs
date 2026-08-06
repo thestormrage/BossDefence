@@ -4,7 +4,7 @@ using System.Collections;
 
 [RequireComponent(typeof(BossInputHandler))]
 [RequireComponent(typeof(CharacterController))]
-public class BossGroundSlam : MonoBehaviour
+public class BossGroundSlam : MonoBehaviour, IAbilityCooldownUI
 {
     [Header("Slam Settings")]
     [SerializeField] private float damage = 50f;
@@ -21,6 +21,11 @@ public class BossGroundSlam : MonoBehaviour
     
     private bool isSlamPrepared = false;
     private float lastUseTime = -100f;
+
+    public float CooldownProgress01 =>
+    cooldown <= 0f ? 1f : Mathf.Clamp01((Time.time - lastUseTime) / cooldown);
+
+    public bool IsReady => CooldownProgress01 >= 1f;
 
     private void Awake()
     {

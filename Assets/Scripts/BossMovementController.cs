@@ -13,6 +13,7 @@ public class BossMovementController : MonoBehaviour
     private BossInputHandler inputHandler;
     private Vector3 playerVelocity;
     private bool groundedPlayer;
+    public bool IsGrounded => groundedPlayer;
 
     private void Awake()
     {

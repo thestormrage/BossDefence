@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 [RequireComponent(typeof(BossInputHandler))]
-public class BossFireBreath : MonoBehaviour
+public class BossFireBreath : MonoBehaviour, IAbilityCooldownUI
 {
     [Header("Fire Breath Settings")]
     [SerializeField] private float damage = 40f;
@@ -15,6 +15,11 @@ public class BossFireBreath : MonoBehaviour
 
     private BossInputHandler inputHandler;
     private float lastUseTime;
+
+    public float CooldownProgress01 =>
+    cooldown <= 0f ? 1f : Mathf.Clamp01((Time.time - lastUseTime) / cooldown);
+
+    public bool IsReady => CooldownProgress01 >= 1f;
 
     private void Awake()
     {
