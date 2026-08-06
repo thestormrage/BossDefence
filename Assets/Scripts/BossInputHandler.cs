@@ -23,6 +23,11 @@ public class BossInputHandler : MonoBehaviour
     private InputAction chargeAction;
     private InputAction confirmCardAction;
 
+    public string JumpKeyLabel => jumpAction.GetBindingDisplayString();
+    public string FireBreathKeyLabel => fireBreathAction.GetBindingDisplayString();
+    public string GroundSlamKeyLabel => groundSlamAction.GetBindingDisplayString();
+    public string ChargeKeyLabel => chargeAction.GetBindingDisplayString();
+
     private void Awake()
     {
         // Создаем действия ввода прямо в коде, чтобы не путаться в визуальном редакторе

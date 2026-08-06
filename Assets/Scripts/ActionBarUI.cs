@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class ActionBarUI : MonoBehaviour
 {
@@ -8,6 +9,7 @@ public class ActionBarUI : MonoBehaviour
     {
         public Image icon;
         public Image cooldownOverlay;
+        public TMP_Text keyLabel;
         public T abilitySource;
 
         public void Refresh()
@@ -38,10 +40,25 @@ public class ActionBarUI : MonoBehaviour
 
     [Header("Jump (без кулдауна)")]
     [SerializeField] private Image jumpIcon;
+    [SerializeField] private TMP_Text jumpKeyLabel;
     [SerializeField] private BossMovementController movementController;
+
+    [Header("Input Reference")]
+    [SerializeField] private BossInputHandler inputHandler;
 
     private static readonly Color ReadyColor = Color.white;
     private static readonly Color NotReadyColor = new Color(1f, 1f, 1f, 0.5f);
+
+    private void Start()
+    {
+        // Подписи клавиш не нужно обновлять каждый кадр — байндинг меняется редко
+        if (inputHandler == null) return;
+
+        if (fireBreathSlot.keyLabel != null) fireBreathSlot.keyLabel.text = inputHandler.FireBreathKeyLabel;
+        if (groundSlamSlot.keyLabel != null) groundSlamSlot.keyLabel.text = inputHandler.GroundSlamKeyLabel;
+        if (chargeSlot.keyLabel != null) chargeSlot.keyLabel.text = inputHandler.ChargeKeyLabel;
+        if (jumpKeyLabel != null) jumpKeyLabel.text = inputHandler.JumpKeyLabel;
+    }
 
     private void Update()
     {
