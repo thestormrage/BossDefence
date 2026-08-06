@@ -41,6 +41,7 @@ public class Health : MonoBehaviour, IPoolable
     public void OnDespawn()
     {
         OnDeath = null;
+        OnHealthChanged = null;
     }
 
     public void TakeDamage(float amount)
