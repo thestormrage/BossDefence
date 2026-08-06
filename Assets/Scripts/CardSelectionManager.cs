@@ -1,7 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
 
 public class CardSelectionManager : MonoBehaviour
 {
@@ -9,12 +7,16 @@ public class CardSelectionManager : MonoBehaviour
 
     [Header("Card Pool")]
     public List<UpgradeCard> allAvailableCards; // Перетащите сюда все 12 карт в Инспекторе
+    [SerializeField] private int optionsToShow = 3;
 
-    [Header("UI References")]
-    public GameObject cardSelectionUI; // Панель (Canvas Group) с экраном выбора
-    public Button[] cardButtons; // Массив из 3-х кнопок интерфейса
-    public TextMeshProUGUI[] cardTitles;
-    public TextMeshProUGUI[] cardDescriptions;
+    [Header("Panel Root")]
+    [SerializeField] private GameObject panelRoot;
+
+    [Header("Dynamic Layout")]
+    [SerializeField] private Transform optionsContainer; // объект с Layout Group
+    [SerializeField] private CardOptionSlotUI slotPrefab;
+
+    private readonly List<GameObject> spawnedSlots = new List<GameObject>();
 
     public System.Action<UpgradeCard> OnCardSelected;
 
@@ -23,36 +25,34 @@ public class CardSelectionManager : MonoBehaviour
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
 
-        cardSelectionUI.SetActive(false);
+        if (panelRoot != null) panelRoot.SetActive(false);
     }
 
     public void ShowCards()
     {
-        cardSelectionUI.SetActive(true);
-        Time.timeScale = 0f; // Ставим игру на паузу
+        ClearSlots();
+        if (panelRoot != null) panelRoot.SetActive(true);
 
+        Time.timeScale = 0f;
+        
         // Выбираем 3 случайные уникальные карты
         List<UpgradeCard> randomCards = GetRandomCards(3);
 
-        for (int i = 0; i < cardButtons.Length; i++)
+        foreach (UpgradeCard option in randomCards)
         {
-            if (i < randomCards.Count)
-            {
-                UpgradeCard card = randomCards[i];
-                cardTitles[i].text = card.cardName;
-                cardDescriptions[i].text = card.description;
-
-                // Сбрасываем старые слушатели и вешаем новый
-                cardButtons[i].onClick.RemoveAllListeners();
-                cardButtons[i].onClick.AddListener(() => SelectCard(card));
-            }
+            CardOptionSlotUI slot = Instantiate(slotPrefab, optionsContainer);
+            slot.Setup(option, SelectCard);
+            spawnedSlots.Add(slot.gameObject);
         }
+
+        
     }
 
     private void SelectCard(UpgradeCard selectedCard)
     {
-        cardSelectionUI.SetActive(false);
-        Time.timeScale = 1f; // Снимаем с паузы
+        if (panelRoot != null) panelRoot.SetActive(false);
+        ClearSlots();
+        Time.timeScale = 1f;
 
         ApplyCardEffect(selectedCard);
 
@@ -79,5 +79,12 @@ public class CardSelectionManager : MonoBehaviour
             pool.RemoveAt(index);
         }
         return picked;
+    }
+
+    private void ClearSlots()
+    {
+        foreach (GameObject slot in spawnedSlots)
+            Destroy(slot);
+        spawnedSlots.Clear();
     }
 }

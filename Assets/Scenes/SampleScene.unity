@@ -3752,6 +3752,7 @@ GameObject:
   - component: {fileID: 1266956141}
   - component: {fileID: 1266956142}
   - component: {fileID: 1266956143}
+  - component: {fileID: 1266956144}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Player
@@ -4005,6 +4006,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossReflectDamage
   reflectRadius: 3
+--- !u!114 &1266956144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266956126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf0bdf6939d61dc41aafd113946b39e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealOnKill
 --- !u!1 &1428177772
 GameObject:
   m_ObjectHideFlags: 0
@@ -10248,19 +10261,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cdce0733d4dd51143ba59c5b2801203f, type: 2}
   - {fileID: 11400000, guid: 64f862ec8daecb245b213ba03291dfa7, type: 2}
   - {fileID: 11400000, guid: c00e35c661468654fa3042f709d0c25e, type: 2}
-  cardSelectionUI: {fileID: 1669906309}
-  cardButtons:
-  - {fileID: 1913733486}
-  - {fileID: 2021179338}
-  - {fileID: 1821172805}
-  cardTitles:
-  - {fileID: 2033458423}
-  - {fileID: 1645113541}
-  - {fileID: 981952837}
-  cardDescriptions:
-  - {fileID: 2033458423}
-  - {fileID: 1645113541}
-  - {fileID: 981952837}
+  - {fileID: 11400000, guid: 6289c394c8fecfe4c846961cb51b090f, type: 2}
+  optionsToShow: 3
+  panelRoot: {fileID: 128062184}
+  optionsContainer: {fileID: 1247784813}
+  slotPrefab: {fileID: 7570627019841335605, guid: 8a5f1492973ea6a459078fa91f18a91c, type: 3}
 --- !u!114 &1699111735
 MonoBehaviour:
   m_ObjectHideFlags: 0
