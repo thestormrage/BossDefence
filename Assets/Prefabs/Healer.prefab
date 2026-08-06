@@ -433,6 +433,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 70
+  currentHealth: 0
 --- !u!114 &4868475814328285490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -446,12 +447,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealerAI
   healAmount: 25
-  healCooldown: 2.0
   healRange: 8
-  allyLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  safeDistanceToBoss: 5
+  healCooldown: 2
+  healVfx: {fileID: 0}
 --- !u!114 &-7773761259652878609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -464,3 +462,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce571e79a433bf4cb6e2938fb300d4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroRegistration
+  role: 1

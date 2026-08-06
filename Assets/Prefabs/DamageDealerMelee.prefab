@@ -434,6 +434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 120
+  currentHealth: 0
 --- !u!114 &4652137904250072023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -480,3 +481,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce571e79a433bf4cb6e2938fb300d4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroRegistration
+  role: 2

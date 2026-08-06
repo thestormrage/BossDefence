@@ -3,6 +3,9 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class HeroRegistration : MonoBehaviour
 {
+    [SerializeField] private HeroRole role;
+    public HeroRole Role => role;
+
     private Health health;
 
     private void Awake()
@@ -10,13 +13,11 @@ public class HeroRegistration : MonoBehaviour
         health = GetComponent<Health>();
     }
 
-    // Вызывается при спавне (или активации из Object Pool)
     private void OnEnable()
     {
-        HeroRegistry.Register(health);
+        HeroRegistry.Register(health, role);
     }
 
-    // Вызывается при смерти (Destroy) или возврате в Object Pool
     private void OnDisable()
     {
         HeroRegistry.Unregister(health);
