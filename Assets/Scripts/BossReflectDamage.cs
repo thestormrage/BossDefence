@@ -3,9 +3,10 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class BossReflectDamage : MonoBehaviour
 {
-    [SerializeField] private float reflectRadius = 3f; // только ближники реально "бьют" вас в упор
+    [SerializeField] private float reflectRadius = 3f;
 
     private Health health;
+    private bool isReflecting = false; // защита от реентерабельного вызова
 
     private void Awake() => health = GetComponent<Health>();
 
@@ -16,17 +17,28 @@ public class BossReflectDamage : MonoBehaviour
     {
         if (RunCardEffects.Instance == null || RunCardEffects.Instance.reflectDamagePercent <= 0f) return;
 
-        float reflected = amount * RunCardEffects.Instance.reflectDamagePercent;
+        // Не даём урону от собственного рефлекта (через смерть/взрыв врага) снова вызвать рефлект
+        if (isReflecting) return;
 
-        //foreach (Health hero in HeroRegistry.ActiveHeroes)
-        for (int i = HeroRegistry.ActiveHeroes.Count - 1; i >= 0; i--)
+        isReflecting = true;
+        try
         {
-            var hero = HeroRegistry.ActiveHeroes[i];
-            if (hero == null) continue;
-            if (Vector3.Distance(transform.position, hero.transform.position) <= reflectRadius)
+            float reflected = amount * RunCardEffects.Instance.reflectDamagePercent;
+
+            for (int i = HeroRegistry.ActiveHeroes.Count - 1; i >= 0; i--)
             {
-                hero.TakeDamage(reflected);
+                Health hero = HeroRegistry.ActiveHeroes[i];
+                if (hero == null) continue;
+
+                if (Vector3.Distance(transform.position, hero.transform.position) <= reflectRadius)
+                {
+                    hero.TakeDamage(reflected);
+                }
             }
+        }
+        finally
+        {
+            isReflecting = false;
         }
     }
 }
