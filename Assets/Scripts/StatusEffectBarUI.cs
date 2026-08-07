@@ -5,7 +5,8 @@ using UnityEngine;
 public class StatusEffectBarUI : MonoBehaviour
 {
     [SerializeField] private StatusEffectIconUI iconPrefab;
-    [SerializeField] private Transform iconsParent;
+    [SerializeField] private Transform buffsParent;
+    [SerializeField] private Transform debuffsParent;
 
     private readonly Dictionary<string, StatusEffectIconUI> icons = new Dictionary<string, StatusEffectIconUI>();
 
@@ -16,15 +17,12 @@ public class StatusEffectBarUI : MonoBehaviour
 
     private IEnumerator WaitAndSubscribe()
     {
-        // Ждём, пока StatusEffectManager успеет выставить свой Instance —
-        // порядок Awake/OnEnable между разными объектами Unity не гарантирует.
         while (StatusEffectManager.Instance == null)
             yield return null;
 
         StatusEffectManager.Instance.OnEffectAdded += HandleAdded;
         StatusEffectManager.Instance.OnEffectRemoved += HandleRemoved;
 
-        // Догоняем эффекты, которые могли добавиться до того, как мы подписались
         foreach (var effect in StatusEffectManager.Instance.GetActiveEffects())
             HandleAdded(effect);
     }
@@ -51,7 +49,8 @@ public class StatusEffectBarUI : MonoBehaviour
             return;
         }
 
-        StatusEffectIconUI icon = Instantiate(iconPrefab, iconsParent);
+        Transform parent = data.kind == StatusEffectKind.Buff ? buffsParent : debuffsParent;
+        StatusEffectIconUI icon = Instantiate(iconPrefab, parent);
         icon.Setup(data);
         icons[data.id] = icon;
     }
