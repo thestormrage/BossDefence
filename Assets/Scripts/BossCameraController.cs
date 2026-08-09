@@ -30,12 +30,14 @@ public class BossCameraController : MonoBehaviour
     private void Update()
     {
         HandleZoom();
-        HandleMouseRotation();
+        //HandleMouseRotation();
 
         if (EventSystem.current.IsPointerOverGameObject())
         {
             return; // Прерываем выполнение! Не блокируем курсор и не атакуем
         }
+
+        HandleMouseRotation();
         HandleCursor();
     }
 

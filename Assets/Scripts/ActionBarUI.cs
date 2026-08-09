@@ -41,7 +41,8 @@ public class ActionBarUI : MonoBehaviour
     [Header("Jump (без кулдауна)")]
     [SerializeField] private Image jumpIcon;
     [SerializeField] private TMP_Text jumpKeyLabel;
-    [SerializeField] private BossMovementController movementController;
+    //[SerializeField] private BossMovementController movementController;
+    [SerializeField] private CharacterController characterController;
 
     [Header("Input Reference")]
     [SerializeField] private BossInputHandler inputHandler;
@@ -66,9 +67,13 @@ public class ActionBarUI : MonoBehaviour
         groundSlamSlot.Refresh();
         chargeSlot.Refresh();
 
-        if (jumpIcon != null && movementController != null)
+        //if (jumpIcon != null && movementController != null)
+        //{
+        //    jumpIcon.color = movementController.IsGrounded ? ReadyColor : NotReadyColor;
+        //}
+        if (jumpIcon != null && characterController != null)
         {
-            jumpIcon.color = movementController.IsGrounded ? ReadyColor : NotReadyColor;
+            jumpIcon.color = characterController.isGrounded ? ReadyColor : NotReadyColor;
         }
     }
 }

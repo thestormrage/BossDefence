@@ -28,6 +28,9 @@ public class BossInputHandler : MonoBehaviour
     public string GroundSlamKeyLabel => groundSlamAction.GetBindingDisplayString();
     public string ChargeKeyLabel => chargeAction.GetBindingDisplayString();
 
+    private Vector2 touchMoveInput = Vector2.zero;
+    private bool isTouchDriving = false;
+
     private void Awake()
     {
         // Создаем действия ввода прямо в коде, чтобы не путаться в визуальном редакторе
@@ -57,8 +60,22 @@ public class BossInputHandler : MonoBehaviour
     private void Update()
     {
         // Читаем оси перемещения и мыши каждый кадр
-        MoveInput = moveAction.ReadValue<Vector2>();
+        //MoveInput = moveAction.ReadValue<Vector2>();
+        //LookInput = lookAction.ReadValue<Vector2>();
+        MoveInput = isTouchDriving ? touchMoveInput : moveAction.ReadValue<Vector2>();
         LookInput = lookAction.ReadValue<Vector2>();
+    }
+
+    public void TouchSetMoveInput(Vector2 input)
+    {
+        touchMoveInput = input;
+        isTouchDriving = true;
+    }
+
+    public void TouchStopMoveInput()
+    {
+        touchMoveInput = Vector2.zero;
+        isTouchDriving = false;
     }
 
     private void TriggerAction(Action actionEvent)
@@ -84,11 +101,11 @@ public class BossInputHandler : MonoBehaviour
 
     // --- ТОЧКИ ПОДКЛЮЧЕНИЯ TOUCH-КОНТРОЛОВ ---
     // В будущем просто перетащите этот скрипт в событие OnClick мобильных кнопок на Canvas
-    public void TouchTriggerJump() => TriggerAction(OnJump);
-    public void TouchTriggerFireBreath() => TriggerAction(OnFireBreath);
-    public void TouchTriggerGroundSlam() => TriggerAction(OnGroundSlam);
-    public void TouchTriggerCharge() => TriggerAction(OnCharge);
+    public void TouchTriggerJump() => OnJump?.Invoke();
+    public void TouchTriggerFireBreath() => OnFireBreath?.Invoke();
+    public void TouchTriggerGroundSlam() => OnGroundSlam?.Invoke();
+    public void TouchTriggerCharge() => OnCharge?.Invoke();
 
     // Для мобильного стика (вызывается из скрипта Floating Joystick)
-    public void TouchSetMoveInput(Vector2 input) => MoveInput = input;
+    //public void TouchSetMoveInput(Vector2 input) => MoveInput = input;
 }
